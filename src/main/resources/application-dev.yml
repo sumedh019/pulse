@@ -1,0 +1,18 @@
+# ── Development profile ───────────────────────────────────────
+# Active when: spring.profiles.active=dev (default)
+# Run with:    ./mvnw spring-boot:run  (no extra flags needed)
+
+spring:
+  mongodb:
+    uri: mongodb://localhost:27017/pulse_db
+
+logging:
+  level:
+    com.sarvaksh.pulse: DEBUG
+    org.springframework.data.mongodb: DEBUG
+
+pulse:
+  data:
+    retention-days: 7          # short retention in dev — keeps DB clean
+  cors:
+    allowed-origins: http://localhost:3000

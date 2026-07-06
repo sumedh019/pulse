@@ -1,0 +1,33 @@
+# ── Production profile ────────────────────────────────────────
+# Active when: spring.profiles.active=prod
+# Run with:    java -jar pulse.jar --spring.profiles.active=prod
+# Or set env:  SPRING_PROFILES_ACTIVE=prod
+
+spring:
+  mongodb:
+    uri: ${MONGO_URI}
+
+server:
+  port: ${SERVER_PORT:8080}
+  # Uncomment when running behind nginx/TLS termination proxy:
+  # forward-headers-strategy: framework
+
+logging:
+  level:
+    com.sarvaksh.pulse: INFO    # reduce noise in production
+    root: WARN
+
+pulse:
+  data:
+    retention-days: ${RETENTION_DAYS:90}
+    mediamtx:
+      rtsp-url: ${MEDIAMTX_RTSP_URL:rtsp://localhost:8554}
+  cors:
+    # Comma-separated — set to your actual deployed frontend URL
+    allowed-origins: ${CORS_ORIGINS:https://pulse.sarvaksh.co.in}
+
+mqtt:
+  broker:
+    url: ${MQTT_URL:tcp://localhost:1883}
+    username: ${MQTT_USERNAME:}
+    password: ${MQTT_PASSWORD:}

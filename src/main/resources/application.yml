@@ -1,0 +1,32 @@
+spring:
+  application:
+    name: pulse
+  profiles:
+    active: dev
+  mongodb:
+    uri: mongodb://localhost:27017/pulse_db
+
+server:
+  port: 8080
+
+mqtt:
+  broker:
+    url: tcp://localhost:1883
+    client-id: pulse-backend
+    username: ""
+    password: ""
+  topics:
+    wearable: "wearables/#"
+
+logging:
+  level:
+    com.sarvaksh.pulse: DEBUG
+
+# PULSE application config — overridden per profile
+pulse:
+  data:
+    retention-days: 30
+  cors:
+    allowed-origins: http://localhost:3000
+  mediamtx:
+    rtsp-url: rtsp://localhost:8554

@@ -1,0 +1,704 @@
+import { useEffect, useState } from 'react'
+import {
+    getAllThresholds,
+    createThreshold,
+    updateThreshold,
+    deleteThreshold,
+} from '../services/api'
+
+const OPERATORS  = ['GT', 'LT', 'GTE', 'LTE', 'EQ']
+const SEVERITIES = ['CRITICAL', 'WARNING', 'INFO']
+const SENSOR_TYPES = ['TELEMETRY', 'CAMERA_SENSOR', 'GENERIC_SENSOR']
+
+const SEV_COLORS = {
+    CRITICAL: '#ef4444',
+    WARNING:  '#f97316',
+    INFO:     '#00d4aa',
+}
+
+const EMPTY_FORM = {
+    sensorType:     'TELEMETRY',
+    fieldName:      '',
+    operator:       'GT',
+    thresholdValue: '',
+    severity:       'WARNING',
+    message:        '',
+}
+
+export default function ThresholdPanel({ onClose }) {
+    const [rows, setRows]         = useState([])
+    const [loading, setLoading]   = useState(true)
+    const [error, setError]       = useState(null)
+
+    // editing state — null = no row being edited, else the row id
+    const [editId, setEditId]     = useState(null)
+    const [editDraft, setEditDraft] = useState({})
+
+    // add-new form visibility
+    const [showAdd, setShowAdd]   = useState(false)
+    const [addDraft, setAddDraft] = useState(EMPTY_FORM)
+
+    // delete confirm
+    const [confirmId, setConfirmId] = useState(null)
+
+    // saving/deleting in-flight
+    const [saving, setSaving]     = useState(false)
+
+    const load = async () => {
+        try {
+            setLoading(true)
+            setError(null)
+            const res = await getAllThresholds()
+            setRows(res.data)
+        } catch {
+            setError('Failed to load thresholds.')
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    useEffect(() => { load() }, [])
+
+    // ── Edit helpers ──────────────────────────────────────────
+    const startEdit = (row) => {
+        setEditId(row.id)
+        setEditDraft({ ...row })
+        setShowAdd(false)
+    }
+
+    const cancelEdit = () => { setEditId(null); setEditDraft({}) }
+
+    const saveEdit = async () => {
+        if (!editDraft.fieldName.trim()) return
+        try {
+            setSaving(true)
+            await updateThreshold(editId, editDraft)
+            await load()
+            cancelEdit()
+        } catch {
+            setError('Failed to save changes.')
+        } finally {
+            setSaving(false)
+        }
+    }
+
+    // ── Add helpers ───────────────────────────────────────────
+    const saveAdd = async () => {
+        if (!addDraft.fieldName.trim() || addDraft.thresholdValue === '') return
+        try {
+            setSaving(true)
+            await createThreshold({
+                ...addDraft,
+                thresholdValue: parseFloat(addDraft.thresholdValue),
+            })
+            await load()
+            setShowAdd(false)
+            setAddDraft(EMPTY_FORM)
+        } catch {
+            setError('Failed to create threshold.')
+        } finally {
+            setSaving(false)
+        }
+    }
+
+    // ── Delete helpers ────────────────────────────────────────
+    const confirmDelete = async () => {
+        try {
+            setSaving(true)
+            await deleteThreshold(confirmId)
+            await load()
+            setConfirmId(null)
+        } catch {
+            setError('Failed to delete threshold.')
+        } finally {
+            setSaving(false)
+        }
+    }
+
+    return (
+        <>
+            {/* Backdrop */}
+            <div style={styles.backdrop} onClick={onClose} />
+
+            {/* Panel */}
+            <div style={styles.panel}>
+                {/* Header */}
+                <div style={styles.panelHeader}>
+                    <div>
+                        <span style={styles.panelTitle}>Alert Thresholds</span>
+                        <span style={styles.panelSub}>
+                            {rows.length} rule{rows.length !== 1 ? 's' : ''} active
+                        </span>
+                    </div>
+                    <div style={styles.headerActions}>
+                        <button
+                            style={{
+                                ...styles.addBtn,
+                                background: showAdd ? '#00d4aa22' : '#00d4aa15',
+                                border: `1px solid ${showAdd ? '#00d4aa55' : '#00d4aa30'}`,
+                            }}
+                            onClick={() => { setShowAdd((v) => !v); setEditId(null) }}
+                        >
+                            {showAdd ? '✕ Cancel' : '+ Add Rule'}
+                        </button>
+                        <button style={styles.closeBtn} onClick={onClose}>✕</button>
+                    </div>
+                </div>
+
+                {/* Error banner */}
+                {error && (
+                    <div style={styles.errorBanner}>
+                        {error}
+                        <button style={styles.errorClose} onClick={() => setError(null)}>✕</button>
+                    </div>
+                )}
+
+                {/* Add form */}
+                {showAdd && (
+                    <div style={styles.addForm}>
+                        <span style={styles.addFormLabel}>NEW RULE</span>
+                        <div style={styles.formGrid}>
+                            <FormSelect
+                                label="Sensor Type"
+                                value={addDraft.sensorType}
+                                options={SENSOR_TYPES}
+                                onChange={(v) => setAddDraft((d) => ({ ...d, sensorType: v }))}
+                            />
+                            <FormInput
+                                label="Field Name"
+                                value={addDraft.fieldName}
+                                placeholder="e.g. heartRate"
+                                onChange={(v) => setAddDraft((d) => ({ ...d, fieldName: v }))}
+                            />
+                            <FormSelect
+                                label="Operator"
+                                value={addDraft.operator}
+                                options={OPERATORS}
+                                onChange={(v) => setAddDraft((d) => ({ ...d, operator: v }))}
+                            />
+                            <FormInput
+                                label="Value"
+                                value={addDraft.thresholdValue}
+                                placeholder="e.g. 90"
+                                type="number"
+                                onChange={(v) => setAddDraft((d) => ({ ...d, thresholdValue: v }))}
+                            />
+                            <FormSelect
+                                label="Severity"
+                                value={addDraft.severity}
+                                options={SEVERITIES}
+                                onChange={(v) => setAddDraft((d) => ({ ...d, severity: v }))}
+                            />
+                            <div style={{ gridColumn: '1 / -1' }}>
+                                <FormInput
+                                    label="Message"
+                                    value={addDraft.message}
+                                    placeholder="e.g. Heart rate too low: {value} bpm"
+                                    onChange={(v) => setAddDraft((d) => ({ ...d, message: v }))}
+                                />
+                            </div>
+                        </div>
+                        <div style={styles.formActions}>
+                            <button
+                                style={styles.saveBtn}
+                                onClick={saveAdd}
+                                disabled={saving || !addDraft.fieldName.trim() || addDraft.thresholdValue === ''}
+                            >
+                                {saving ? 'Saving…' : 'Save Rule'}
+                            </button>
+                        </div>
+                    </div>
+                )}
+
+                {/* Table */}
+                <div style={styles.tableWrap}>
+                    {loading ? (
+                        <div style={styles.placeholder}>Loading thresholds…</div>
+                    ) : rows.length === 0 ? (
+                        <div style={styles.placeholder}>No thresholds defined. Add a rule above.</div>
+                    ) : (
+                        <table style={styles.table}>
+                            <thead>
+                            <tr>
+                                {['Sensor Type', 'Field', 'Op', 'Value', 'Severity', 'Message', ''].map((h) => (
+                                    <th key={h} style={styles.th}>{h}</th>
+                                ))}
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {rows.map((row) =>
+                                editId === row.id
+                                    ? <EditRow
+                                        key={row.id}
+                                        draft={editDraft}
+                                        setDraft={setEditDraft}
+                                        onSave={saveEdit}
+                                        onCancel={cancelEdit}
+                                        saving={saving}
+                                    />
+                                    : <ViewRow
+                                        key={row.id}
+                                        row={row}
+                                        confirmId={confirmId}
+                                        onEdit={() => startEdit(row)}
+                                        onDeleteRequest={() => setConfirmId(row.id)}
+                                        onDeleteCancel={() => setConfirmId(null)}
+                                        onDeleteConfirm={confirmDelete}
+                                        saving={saving}
+                                    />
+                            )}
+                            </tbody>
+                        </table>
+                    )}
+                </div>
+            </div>
+        </>
+    )
+}
+
+// ── View Row ──────────────────────────────────────────────────
+function ViewRow({ row, confirmId, onEdit, onDeleteRequest, onDeleteCancel, onDeleteConfirm, saving }) {
+    const isConfirming = confirmId === row.id
+    const sevColor = SEV_COLORS[row.severity] || '#94a3b8'
+
+    return (
+        <tr style={styles.tr}>
+            <td style={styles.td}>
+                <span style={styles.typeTag}>{row.sensorType}</span>
+            </td>
+            <td style={{ ...styles.td, fontFamily: 'monospace', color: '#e2e8f0' }}>
+                {row.fieldName}
+            </td>
+            <td style={{ ...styles.td, fontFamily: 'monospace', color: '#6366f1', fontWeight: 700 }}>
+                {row.operator}
+            </td>
+            <td style={{ ...styles.td, fontFamily: 'monospace', color: '#f1f5f9', fontWeight: 600 }}>
+                {row.thresholdValue}
+            </td>
+            <td style={styles.td}>
+                <span style={{ ...styles.sevBadge, color: sevColor, borderColor: sevColor + '44', background: sevColor + '15' }}>
+                    {row.severity}
+                </span>
+            </td>
+            <td style={{ ...styles.td, color: '#64748b', fontSize: '11px', maxWidth: '180px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                {row.message}
+            </td>
+            <td style={{ ...styles.td, whiteSpace: 'nowrap' }}>
+                {isConfirming ? (
+                    <div style={styles.confirmWrap}>
+                        <span style={styles.confirmText}>Delete?</span>
+                        <button style={styles.confirmYes} onClick={onDeleteConfirm} disabled={saving}>Yes</button>
+                        <button style={styles.confirmNo}  onClick={onDeleteCancel}>No</button>
+                    </div>
+                ) : (
+                    <div style={styles.rowActions}>
+                        <button style={styles.editRowBtn} onClick={onEdit}>Edit</button>
+                        <button style={styles.delRowBtn}  onClick={onDeleteRequest}>✕</button>
+                    </div>
+                )}
+            </td>
+        </tr>
+    )
+}
+
+// ── Edit Row ──────────────────────────────────────────────────
+function EditRow({ draft, setDraft, onSave, onCancel, saving }) {
+    const set = (key) => (v) => setDraft((d) => ({ ...d, [key]: v }))
+
+    return (
+        <tr style={{ ...styles.tr, background: '#0f1a2e' }}>
+            <td style={styles.td}>
+                <InlineSelect value={draft.sensorType}   options={SENSOR_TYPES} onChange={set('sensorType')} />
+            </td>
+            <td style={styles.td}>
+                <InlineInput  value={draft.fieldName}    onChange={set('fieldName')}    placeholder="fieldName" />
+            </td>
+            <td style={styles.td}>
+                <InlineSelect value={draft.operator}     options={OPERATORS}   onChange={set('operator')} />
+            </td>
+            <td style={styles.td}>
+                <InlineInput  value={draft.thresholdValue} onChange={set('thresholdValue')} placeholder="0" type="number" width="70px" />
+            </td>
+            <td style={styles.td}>
+                <InlineSelect value={draft.severity}     options={SEVERITIES}  onChange={set('severity')} />
+            </td>
+            <td style={styles.td}>
+                <InlineInput  value={draft.message}      onChange={set('message')}      placeholder="message" width="160px" />
+            </td>
+            <td style={{ ...styles.td, whiteSpace: 'nowrap' }}>
+                <div style={styles.rowActions}>
+                    <button style={styles.saveRowBtn} onClick={onSave} disabled={saving}>
+                        {saving ? '…' : '✓'}
+                    </button>
+                    <button style={styles.cancelRowBtn} onClick={onCancel}>✕</button>
+                </div>
+            </td>
+        </tr>
+    )
+}
+
+// ── Tiny form primitives ──────────────────────────────────────
+function FormSelect({ label, value, options, onChange }) {
+    return (
+        <label style={styles.fieldWrap}>
+            <span style={styles.fieldLabel}>{label}</span>
+            <select style={styles.fieldSelect} value={value} onChange={(e) => onChange(e.target.value)}>
+                {options.map((o) => <option key={o} value={o}>{o}</option>)}
+            </select>
+        </label>
+    )
+}
+
+function FormInput({ label, value, placeholder, onChange, type = 'text' }) {
+    return (
+        <label style={styles.fieldWrap}>
+            <span style={styles.fieldLabel}>{label}</span>
+            <input
+                style={styles.fieldInput}
+                type={type}
+                value={value}
+                placeholder={placeholder}
+                onChange={(e) => onChange(e.target.value)}
+            />
+        </label>
+    )
+}
+
+function InlineSelect({ value, options, onChange }) {
+    return (
+        <select style={styles.inlineSelect} value={value} onChange={(e) => onChange(e.target.value)}>
+            {options.map((o) => <option key={o} value={o}>{o}</option>)}
+        </select>
+    )
+}
+
+function InlineInput({ value, onChange, placeholder, type = 'text', width = '100px' }) {
+    return (
+        <input
+            style={{ ...styles.inlineInput, width }}
+            type={type}
+            value={value}
+            placeholder={placeholder}
+            onChange={(e) => onChange(e.target.value)}
+        />
+    )
+}
+
+// ── Styles ────────────────────────────────────────────────────
+const styles = {
+    backdrop: {
+        position: 'fixed',
+        inset: 0,
+        background: 'rgba(0,0,0,0.55)',
+        zIndex: 200,
+    },
+    panel: {
+        position: 'fixed',
+        top: 0,
+        right: 0,
+        width: '860px',
+        maxWidth: '95vw',
+        height: '100vh',
+        background: '#0a0f1e',
+        borderLeft: '1px solid #1a2035',
+        zIndex: 201,
+        display: 'flex',
+        flexDirection: 'column',
+        boxShadow: '-8px 0 40px rgba(0,0,0,0.6)',
+        overflow: 'hidden',
+    },
+    panelHeader: {
+        display: 'flex',
+        alignItems: 'flex-start',
+        justifyContent: 'space-between',
+        padding: '20px 24px 16px',
+        borderBottom: '1px solid #1a2035',
+        flexShrink: 0,
+    },
+    panelTitle: {
+        display: 'block',
+        fontSize: '16px',
+        fontWeight: 700,
+        color: '#f1f5f9',
+    },
+    panelSub: {
+        display: 'block',
+        fontSize: '11px',
+        color: '#475569',
+        marginTop: '3px',
+        fontFamily: 'monospace',
+    },
+    headerActions: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: '10px',
+    },
+    addBtn: {
+        fontSize: '12px',
+        fontWeight: 600,
+        color: '#00d4aa',
+        cursor: 'pointer',
+        padding: '7px 14px',
+        borderRadius: '8px',
+        letterSpacing: '0.03em',
+    },
+    closeBtn: {
+        background: 'none',
+        border: '1px solid #1a2035',
+        color: '#475569',
+        cursor: 'pointer',
+        fontSize: '13px',
+        width: '30px',
+        height: '30px',
+        borderRadius: '6px',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    errorBanner: {
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        background: '#ef444415',
+        border: '1px solid #ef444430',
+        color: '#ef4444',
+        fontSize: '12px',
+        padding: '8px 16px',
+        margin: '0 24px 0',
+        borderRadius: '8px',
+        flexShrink: 0,
+    },
+    errorClose: {
+        background: 'none',
+        border: 'none',
+        color: '#ef4444',
+        cursor: 'pointer',
+        fontSize: '12px',
+    },
+    addForm: {
+        padding: '16px 24px',
+        borderBottom: '1px solid #1a2035',
+        background: '#0d1225',
+        flexShrink: 0,
+    },
+    addFormLabel: {
+        display: 'block',
+        fontSize: '10px',
+        fontWeight: 700,
+        color: '#00d4aa',
+        letterSpacing: '0.1em',
+        marginBottom: '12px',
+    },
+    formGrid: {
+        display: 'grid',
+        gridTemplateColumns: 'repeat(5, 1fr)',
+        gap: '10px',
+    },
+    formActions: {
+        display: 'flex',
+        justifyContent: 'flex-end',
+        marginTop: '12px',
+    },
+    saveBtn: {
+        background: '#00d4aa22',
+        border: '1px solid #00d4aa55',
+        color: '#00d4aa',
+        fontSize: '12px',
+        fontWeight: 600,
+        cursor: 'pointer',
+        padding: '8px 20px',
+        borderRadius: '8px',
+        letterSpacing: '0.04em',
+    },
+    fieldWrap: {
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '4px',
+        cursor: 'default',
+    },
+    fieldLabel: {
+        fontSize: '10px',
+        color: '#475569',
+        fontWeight: 600,
+        letterSpacing: '0.06em',
+        textTransform: 'uppercase',
+    },
+    fieldInput: {
+        background: '#080d1a',
+        border: '1px solid #1a2035',
+        color: '#e2e8f0',
+        fontSize: '12px',
+        padding: '7px 10px',
+        borderRadius: '6px',
+        outline: 'none',
+        width: '100%',
+        boxSizing: 'border-box',
+        fontFamily: 'monospace',
+    },
+    fieldSelect: {
+        background: '#080d1a',
+        border: '1px solid #1a2035',
+        color: '#e2e8f0',
+        fontSize: '12px',
+        padding: '7px 10px',
+        borderRadius: '6px',
+        outline: 'none',
+        width: '100%',
+        cursor: 'pointer',
+    },
+    tableWrap: {
+        flex: 1,
+        overflow: 'auto',
+        padding: '0 24px 24px',
+        marginTop: '4px',
+    },
+    table: {
+        width: '100%',
+        borderCollapse: 'collapse',
+        fontSize: '12px',
+        marginTop: '8px',
+    },
+    th: {
+        textAlign: 'left',
+        padding: '8px 10px',
+        fontSize: '10px',
+        fontWeight: 700,
+        color: '#334155',
+        letterSpacing: '0.08em',
+        textTransform: 'uppercase',
+        borderBottom: '1px solid #1a2035',
+        position: 'sticky',
+        top: 0,
+        background: '#0a0f1e',
+        zIndex: 1,
+    },
+    tr: {
+        borderBottom: '1px solid #0d1225',
+        transition: 'background 0.1s',
+    },
+    td: {
+        padding: '10px 10px',
+        verticalAlign: 'middle',
+    },
+    typeTag: {
+        display: 'inline-block',
+        fontSize: '10px',
+        fontWeight: 700,
+        color: '#6366f1',
+        background: '#6366f115',
+        border: '1px solid #6366f130',
+        borderRadius: '4px',
+        padding: '2px 7px',
+        letterSpacing: '0.04em',
+        fontFamily: 'monospace',
+    },
+    sevBadge: {
+        display: 'inline-block',
+        fontSize: '10px',
+        fontWeight: 700,
+        border: '1px solid',
+        borderRadius: '20px',
+        padding: '2px 8px',
+        letterSpacing: '0.05em',
+    },
+    rowActions: {
+        display: 'flex',
+        gap: '6px',
+        alignItems: 'center',
+    },
+    editRowBtn: {
+        background: '#6366f115',
+        border: '1px solid #6366f130',
+        color: '#6366f1',
+        fontSize: '11px',
+        fontWeight: 600,
+        cursor: 'pointer',
+        padding: '4px 10px',
+        borderRadius: '6px',
+    },
+    delRowBtn: {
+        background: 'none',
+        border: '1px solid #1a2035',
+        color: '#334155',
+        fontSize: '11px',
+        cursor: 'pointer',
+        padding: '4px 8px',
+        borderRadius: '6px',
+    },
+    saveRowBtn: {
+        background: '#00d4aa15',
+        border: '1px solid #00d4aa40',
+        color: '#00d4aa',
+        fontSize: '13px',
+        fontWeight: 700,
+        cursor: 'pointer',
+        padding: '4px 10px',
+        borderRadius: '6px',
+    },
+    cancelRowBtn: {
+        background: 'none',
+        border: '1px solid #1a2035',
+        color: '#475569',
+        fontSize: '11px',
+        cursor: 'pointer',
+        padding: '4px 8px',
+        borderRadius: '6px',
+    },
+    confirmWrap: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: '6px',
+    },
+    confirmText: {
+        fontSize: '11px',
+        color: '#ef4444',
+        fontWeight: 600,
+    },
+    confirmYes: {
+        background: '#ef444415',
+        border: '1px solid #ef444440',
+        color: '#ef4444',
+        fontSize: '11px',
+        fontWeight: 700,
+        cursor: 'pointer',
+        padding: '3px 10px',
+        borderRadius: '6px',
+    },
+    confirmNo: {
+        background: 'none',
+        border: '1px solid #1a2035',
+        color: '#475569',
+        fontSize: '11px',
+        cursor: 'pointer',
+        padding: '3px 8px',
+        borderRadius: '6px',
+    },
+    inlineSelect: {
+        background: '#080d1a',
+        border: '1px solid #1a2035',
+        color: '#e2e8f0',
+        fontSize: '11px',
+        padding: '4px 6px',
+        borderRadius: '5px',
+        outline: 'none',
+        cursor: 'pointer',
+        maxWidth: '130px',
+    },
+    inlineInput: {
+        background: '#080d1a',
+        border: '1px solid #1a2035',
+        color: '#e2e8f0',
+        fontSize: '11px',
+        padding: '4px 6px',
+        borderRadius: '5px',
+        outline: 'none',
+        fontFamily: 'monospace',
+    },
+    placeholder: {
+        padding: '48px 0',
+        textAlign: 'center',
+        fontSize: '12px',
+        color: '#334155',
+        fontFamily: 'monospace',
+    },
+}
