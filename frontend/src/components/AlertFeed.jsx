@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { Check } from 'lucide-react'
 import useAlertStore from '../store/alertStore'
 
 const SEVERITY_STYLES = {
@@ -36,7 +37,7 @@ export default function AlertFeed({ alerts: alertsProp, onAck: onAckProp, title 
                 {loading && !alertsProp && <div style={styles.empty}>Loading...</div>}
                 {!loading && alerts.length === 0 && (
                     <div style={styles.empty}>
-                        <span style={styles.emptyIcon}>✓</span>
+                        <Check size={18} strokeWidth={2} style={{ color: '#00d4aa44' }} />
                         <span>All clear</span>
                     </div>
                 )}
@@ -86,7 +87,7 @@ const styles = {
     wrapper: {
         background: '#0d1225',
         border: '1px solid #1a2035',
-        borderRadius: '10px',
+        borderRadius: '8px',
         overflow: 'hidden',
         display: 'flex',
         flexDirection: 'column',
@@ -96,12 +97,12 @@ const styles = {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        padding: '14px 18px',
+        padding: '11px 16px',
         borderBottom: '1px solid #1a2035',
         flexShrink: 0,
     },
     title: {
-        fontSize: '12px',
+        fontSize: '11.5px',
         fontWeight: 600,
         color: '#475569',
         letterSpacing: '0.08em',
@@ -115,6 +116,7 @@ const styles = {
         border: '1px solid #ef444430',
         borderRadius: '12px',
         padding: '1px 9px',
+        fontVariantNumeric: 'tabular-nums',
     },
     list: {
         overflowY: 'auto',
@@ -132,15 +134,11 @@ const styles = {
         alignItems: 'center',
         gap: '8px',
     },
-    emptyIcon: {
-        fontSize: '20px',
-        color: '#00d4aa44',
-    },
     row: {
-        padding: '12px 16px',
+        padding: '10px 14px',
         display: 'flex',
         flexDirection: 'column',
-        gap: '8px',
+        gap: '7px',
     },
     rowTop: {
         display: 'flex',

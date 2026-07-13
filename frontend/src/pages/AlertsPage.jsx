@@ -1,4 +1,5 @@
 import { useEffect, useState, useMemo } from 'react'
+import { SlidersHorizontal } from 'lucide-react'
 import useAlertStore from '../store/alertStore'
 import AlertFeed from '../components/AlertFeed'
 import ThresholdPanel from '../components/ThresholdPanel'
@@ -70,7 +71,8 @@ export default function AlertsPage() {
                     }}
                     onClick={() => setShowThresholds((v) => !v)}
                 >
-                    ⚙ Thresholds
+                    <SlidersHorizontal size={13} strokeWidth={2.2} />
+                    Thresholds
                 </button>
             </div>
 
@@ -186,7 +188,7 @@ const styles = {
     page: {
         display: 'flex',
         flexDirection: 'column',
-        gap: '16px',
+        gap: '14px',
         height: '100%',
     },
     header: {
@@ -196,7 +198,7 @@ const styles = {
     },
     title: {
         display: 'block',
-        fontSize: '18px',
+        fontSize: '17px',
         fontWeight: 700,
         color: '#f1f5f9',
     },
@@ -204,38 +206,41 @@ const styles = {
         display: 'block',
         fontSize: '12px',
         color: '#475569',
-        marginTop: '4px',
+        marginTop: '3px',
     },
     thresholdBtn: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: '7px',
         fontSize: '12px',
         fontWeight: 600,
         cursor: 'pointer',
-        padding: '8px 16px',
-        borderRadius: '8px',
-        letterSpacing: '0.03em',
+        padding: '7px 14px',
+        borderRadius: '7px',
+        letterSpacing: '0.02em',
         transition: 'all 0.15s',
         flexShrink: 0,
         marginTop: '2px',
     },
     statsRow: {
         display: 'flex',
-        gap: '12px',
+        gap: '10px',
         alignItems: 'center',
     },
     statCard: {
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
-        padding: '12px 24px',
-        borderRadius: '10px',
+        padding: '9px 20px',
+        borderRadius: '8px',
         gap: '2px',
         userSelect: 'none',
     },
     statCount: {
-        fontSize: '28px',
+        fontSize: '22px',
         fontWeight: 700,
         lineHeight: 1,
-        fontFamily: 'monospace',
+        fontVariantNumeric: 'tabular-nums',
     },
     statLabel: {
         fontSize: '10px',
@@ -251,12 +256,13 @@ const styles = {
         fontWeight: 700,
         letterSpacing: '0.06em',
         cursor: 'pointer',
-        padding: '8px 16px',
-        borderRadius: '8px',
+        padding: '7px 14px',
+        borderRadius: '7px',
+        fontVariantNumeric: 'tabular-nums',
     },
     filterBar: {
         display: 'flex',
-        gap: '10px',
+        gap: '8px',
         alignItems: 'center',
     },
     select: {
@@ -264,8 +270,8 @@ const styles = {
         border: '1px solid #1a2035',
         color: '#94a3b8',
         fontSize: '12px',
-        padding: '7px 12px',
-        borderRadius: '8px',
+        padding: '6px 10px',
+        borderRadius: '7px',
         cursor: 'pointer',
         outline: 'none',
     },
@@ -274,8 +280,8 @@ const styles = {
         border: '1px solid #1a2035',
         color: '#94a3b8',
         fontSize: '12px',
-        padding: '7px 12px',
-        borderRadius: '8px',
+        padding: '6px 10px',
+        borderRadius: '7px',
         outline: 'none',
         flex: 1,
         maxWidth: '220px',
@@ -286,8 +292,8 @@ const styles = {
         color: '#475569',
         fontSize: '11px',
         cursor: 'pointer',
-        padding: '7px 12px',
-        borderRadius: '8px',
+        padding: '6px 10px',
+        borderRadius: '7px',
     },
     tabs: {
         display: 'flex',
@@ -298,8 +304,8 @@ const styles = {
         background: 'none',
         border: 'none',
         cursor: 'pointer',
-        padding: '10px 20px',
-        fontSize: '13px',
+        padding: '8px 16px',
+        fontSize: '12.5px',
         fontWeight: 600,
         letterSpacing: '0.03em',
         transition: 'color 0.15s',

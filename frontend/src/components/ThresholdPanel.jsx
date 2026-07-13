@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { X, Plus, Check, Pencil, Trash2 } from 'lucide-react'
 import {
     getAllThresholds,
     createThreshold,
@@ -30,18 +31,13 @@ export default function ThresholdPanel({ onClose }) {
     const [loading, setLoading]   = useState(true)
     const [error, setError]       = useState(null)
 
-    // editing state — null = no row being edited, else the row id
     const [editId, setEditId]     = useState(null)
     const [editDraft, setEditDraft] = useState({})
 
-    // add-new form visibility
     const [showAdd, setShowAdd]   = useState(false)
     const [addDraft, setAddDraft] = useState(EMPTY_FORM)
 
-    // delete confirm
     const [confirmId, setConfirmId] = useState(null)
-
-    // saving/deleting in-flight
     const [saving, setSaving]     = useState(false)
 
     const load = async () => {
@@ -139,9 +135,14 @@ export default function ThresholdPanel({ onClose }) {
                             }}
                             onClick={() => { setShowAdd((v) => !v); setEditId(null) }}
                         >
-                            {showAdd ? '✕ Cancel' : '+ Add Rule'}
+                            {showAdd
+                                ? <><X size={13} strokeWidth={2.2} /> Cancel</>
+                                : <><Plus size={13} strokeWidth={2.2} /> Add Rule</>
+                            }
                         </button>
-                        <button style={styles.closeBtn} onClick={onClose}>✕</button>
+                        <button style={styles.closeBtn} onClick={onClose}>
+                            <X size={14} strokeWidth={2.2} />
+                        </button>
                     </div>
                 </div>
 
@@ -149,7 +150,9 @@ export default function ThresholdPanel({ onClose }) {
                 {error && (
                     <div style={styles.errorBanner}>
                         {error}
-                        <button style={styles.errorClose} onClick={() => setError(null)}>✕</button>
+                        <button style={styles.errorClose} onClick={() => setError(null)}>
+                            <X size={12} strokeWidth={2.2} />
+                        </button>
                     </div>
                 )}
 
@@ -272,7 +275,7 @@ function ViewRow({ row, confirmId, onEdit, onDeleteRequest, onDeleteCancel, onDe
             <td style={{ ...styles.td, fontFamily: 'monospace', color: '#6366f1', fontWeight: 700 }}>
                 {row.operator}
             </td>
-            <td style={{ ...styles.td, fontFamily: 'monospace', color: '#f1f5f9', fontWeight: 600 }}>
+            <td style={{ ...styles.td, color: '#f1f5f9', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
                 {row.thresholdValue}
             </td>
             <td style={styles.td}>
@@ -292,8 +295,12 @@ function ViewRow({ row, confirmId, onEdit, onDeleteRequest, onDeleteCancel, onDe
                     </div>
                 ) : (
                     <div style={styles.rowActions}>
-                        <button style={styles.editRowBtn} onClick={onEdit}>Edit</button>
-                        <button style={styles.delRowBtn}  onClick={onDeleteRequest}>✕</button>
+                        <button style={styles.editRowBtn} onClick={onEdit} title="Edit rule">
+                            <Pencil size={12} strokeWidth={2} />
+                        </button>
+                        <button style={styles.delRowBtn} onClick={onDeleteRequest} title="Delete rule">
+                            <Trash2 size={12} strokeWidth={2} />
+                        </button>
                     </div>
                 )}
             </td>
@@ -327,10 +334,12 @@ function EditRow({ draft, setDraft, onSave, onCancel, saving }) {
             </td>
             <td style={{ ...styles.td, whiteSpace: 'nowrap' }}>
                 <div style={styles.rowActions}>
-                    <button style={styles.saveRowBtn} onClick={onSave} disabled={saving}>
-                        {saving ? '…' : '✓'}
+                    <button style={styles.saveRowBtn} onClick={onSave} disabled={saving} title="Save">
+                        <Check size={13} strokeWidth={2.5} />
                     </button>
-                    <button style={styles.cancelRowBtn} onClick={onCancel}>✕</button>
+                    <button style={styles.cancelRowBtn} onClick={onCancel} title="Cancel">
+                        <X size={12} strokeWidth={2} />
+                    </button>
                 </div>
             </td>
         </tr>
@@ -411,13 +420,13 @@ const styles = {
         display: 'flex',
         alignItems: 'flex-start',
         justifyContent: 'space-between',
-        padding: '20px 24px 16px',
+        padding: '16px 20px 13px',
         borderBottom: '1px solid #1a2035',
         flexShrink: 0,
     },
     panelTitle: {
         display: 'block',
-        fontSize: '16px',
+        fontSize: '15px',
         fontWeight: 700,
         color: '#f1f5f9',
     },
@@ -426,30 +435,32 @@ const styles = {
         fontSize: '11px',
         color: '#475569',
         marginTop: '3px',
-        fontFamily: 'monospace',
+        fontVariantNumeric: 'tabular-nums',
     },
     headerActions: {
         display: 'flex',
         alignItems: 'center',
-        gap: '10px',
+        gap: '8px',
     },
     addBtn: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: '6px',
         fontSize: '12px',
         fontWeight: 600,
         color: '#00d4aa',
         cursor: 'pointer',
-        padding: '7px 14px',
-        borderRadius: '8px',
-        letterSpacing: '0.03em',
+        padding: '6px 12px',
+        borderRadius: '7px',
+        letterSpacing: '0.02em',
     },
     closeBtn: {
         background: 'none',
         border: '1px solid #1a2035',
         color: '#475569',
         cursor: 'pointer',
-        fontSize: '13px',
-        width: '30px',
-        height: '30px',
+        width: '28px',
+        height: '28px',
         borderRadius: '6px',
         display: 'flex',
         alignItems: 'center',
@@ -463,9 +474,9 @@ const styles = {
         border: '1px solid #ef444430',
         color: '#ef4444',
         fontSize: '12px',
-        padding: '8px 16px',
-        margin: '0 24px 0',
-        borderRadius: '8px',
+        padding: '7px 14px',
+        margin: '10px 20px 0',
+        borderRadius: '7px',
         flexShrink: 0,
     },
     errorClose: {
@@ -473,10 +484,11 @@ const styles = {
         border: 'none',
         color: '#ef4444',
         cursor: 'pointer',
-        fontSize: '12px',
+        display: 'flex',
+        alignItems: 'center',
     },
     addForm: {
-        padding: '16px 24px',
+        padding: '13px 20px',
         borderBottom: '1px solid #1a2035',
         background: '#0d1225',
         flexShrink: 0,
@@ -487,17 +499,17 @@ const styles = {
         fontWeight: 700,
         color: '#00d4aa',
         letterSpacing: '0.1em',
-        marginBottom: '12px',
+        marginBottom: '10px',
     },
     formGrid: {
         display: 'grid',
         gridTemplateColumns: 'repeat(5, 1fr)',
-        gap: '10px',
+        gap: '8px',
     },
     formActions: {
         display: 'flex',
         justifyContent: 'flex-end',
-        marginTop: '12px',
+        marginTop: '10px',
     },
     saveBtn: {
         background: '#00d4aa22',
@@ -506,9 +518,9 @@ const styles = {
         fontSize: '12px',
         fontWeight: 600,
         cursor: 'pointer',
-        padding: '8px 20px',
-        borderRadius: '8px',
-        letterSpacing: '0.04em',
+        padding: '7px 18px',
+        borderRadius: '7px',
+        letterSpacing: '0.03em',
     },
     fieldWrap: {
         display: 'flex',
@@ -528,7 +540,7 @@ const styles = {
         border: '1px solid #1a2035',
         color: '#e2e8f0',
         fontSize: '12px',
-        padding: '7px 10px',
+        padding: '6px 9px',
         borderRadius: '6px',
         outline: 'none',
         width: '100%',
@@ -540,7 +552,7 @@ const styles = {
         border: '1px solid #1a2035',
         color: '#e2e8f0',
         fontSize: '12px',
-        padding: '7px 10px',
+        padding: '6px 9px',
         borderRadius: '6px',
         outline: 'none',
         width: '100%',
@@ -549,18 +561,18 @@ const styles = {
     tableWrap: {
         flex: 1,
         overflow: 'auto',
-        padding: '0 24px 24px',
+        padding: '0 20px 20px',
         marginTop: '4px',
     },
     table: {
         width: '100%',
         borderCollapse: 'collapse',
         fontSize: '12px',
-        marginTop: '8px',
+        marginTop: '6px',
     },
     th: {
         textAlign: 'left',
-        padding: '8px 10px',
+        padding: '7px 9px',
         fontSize: '10px',
         fontWeight: 700,
         color: '#334155',
@@ -577,7 +589,7 @@ const styles = {
         transition: 'background 0.1s',
     },
     td: {
-        padding: '10px 10px',
+        padding: '7px 9px',
         verticalAlign: 'middle',
     },
     typeTag: {
@@ -603,45 +615,55 @@ const styles = {
     },
     rowActions: {
         display: 'flex',
-        gap: '6px',
+        gap: '5px',
         alignItems: 'center',
     },
     editRowBtn: {
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
         background: '#6366f115',
         border: '1px solid #6366f130',
         color: '#6366f1',
-        fontSize: '11px',
-        fontWeight: 600,
         cursor: 'pointer',
-        padding: '4px 10px',
+        width: '26px',
+        height: '26px',
         borderRadius: '6px',
     },
     delRowBtn: {
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
         background: 'none',
         border: '1px solid #1a2035',
         color: '#334155',
-        fontSize: '11px',
         cursor: 'pointer',
-        padding: '4px 8px',
+        width: '26px',
+        height: '26px',
         borderRadius: '6px',
     },
     saveRowBtn: {
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
         background: '#00d4aa15',
         border: '1px solid #00d4aa40',
         color: '#00d4aa',
-        fontSize: '13px',
-        fontWeight: 700,
         cursor: 'pointer',
-        padding: '4px 10px',
+        width: '26px',
+        height: '26px',
         borderRadius: '6px',
     },
     cancelRowBtn: {
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
         background: 'none',
         border: '1px solid #1a2035',
         color: '#475569',
-        fontSize: '11px',
         cursor: 'pointer',
-        padding: '4px 8px',
+        width: '26px',
+        height: '26px',
         borderRadius: '6px',
     },
     confirmWrap: {

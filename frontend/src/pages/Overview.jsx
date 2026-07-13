@@ -43,7 +43,7 @@ const styles = {
     page: {
         display: 'flex',
         flexDirection: 'column',
-        gap: '16px',
+        gap: '14px',
     },
     pageHeader: {
         display: 'flex',
@@ -51,13 +51,13 @@ const styles = {
         justifyContent: 'space-between',
     },
     pageTitle: {
-        fontSize: '20px',
+        fontSize: '18px',
         fontWeight: 700,
         color: '#f1f5f9',
         letterSpacing: '-0.01em',
     },
     pageSub: {
-        fontSize: '13px',
+        fontSize: '12.5px',
         color: '#475569',
         marginTop: '2px',
     },
@@ -65,7 +65,7 @@ const styles = {
         display: 'grid',
         gridTemplateColumns: '1fr 320px',
         gridTemplateRows: 'auto auto',
-        gap: '12px',
+        gap: '10px',
     },
     mapArea:    { gridColumn: '1', gridRow: '1' },
     alertArea:  { gridColumn: '2', gridRow: '1 / 3' },

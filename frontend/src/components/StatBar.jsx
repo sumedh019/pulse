@@ -1,3 +1,4 @@
+import { ArrowUp, ArrowDown, AlertTriangle, Radio } from 'lucide-react'
 import useDeviceStore from '../store/deviceStore'
 import useAlertStore from '../store/alertStore'
 
@@ -8,7 +9,7 @@ const STAT_DEFINITIONS = [
         selector: (d) => d.getOnlineCount(),
         color: '#00d4aa',
         accent: '#00d4aa',
-        icon: '▲',
+        Icon: ArrowUp,
     },
     {
         key: 'offline',
@@ -16,7 +17,7 @@ const STAT_DEFINITIONS = [
         selector: (d) => d.getOfflineCount(),
         color: '#ef4444',
         accent: '#ef4444',
-        icon: '▼',
+        Icon: ArrowDown,
     },
     {
         key: 'critical',
@@ -24,7 +25,7 @@ const STAT_DEFINITIONS = [
         selector: (d, a) => a.getCriticalCount(),
         color: '#f97316',
         accent: '#f97316',
-        icon: '⚠',
+        Icon: AlertTriangle,
     },
     {
         key: 'total',
@@ -32,7 +33,7 @@ const STAT_DEFINITIONS = [
         selector: (d) => d.devices.length,
         color: '#6366f1',
         accent: '#6366f1',
-        icon: '◈',
+        Icon: Radio,
     },
 ]
 
@@ -42,14 +43,14 @@ export default function StatBar() {
 
     return (
         <div style={styles.bar}>
-            {STAT_DEFINITIONS.map(({ key, label, selector, color, accent, icon }) => {
+            {STAT_DEFINITIONS.map(({ key, label, selector, color, accent, Icon }) => {
                 const value = selector(deviceStore, alertStore)
                 return (
                     <div key={key} style={styles.card}>
                         <div style={{ ...styles.accentBar, background: accent }} />
                         <div style={styles.cardInner}>
                             <div style={{ ...styles.iconWrap, color, background: `${accent}15`, border: `1px solid ${accent}30` }}>
-                                <span style={styles.icon}>{icon}</span>
+                                <Icon size={16} strokeWidth={2.2} />
                             </div>
                             <div style={styles.textGroup}>
                                 <span style={{ ...styles.value, color }}>{value}</span>
@@ -66,54 +67,50 @@ export default function StatBar() {
 const styles = {
     bar: {
         display: 'flex',
-        gap: '12px',
-        marginBottom: '24px',
+        gap: '10px',
+        marginBottom: '18px',
     },
     card: {
         flex: 1,
         background: '#0d1225',
         border: '1px solid #1a2035',
-        borderRadius: '10px',
+        borderRadius: '8px',
         overflow: 'hidden',
         position: 'relative',
     },
     accentBar: {
-        height: '3px',
+        height: '2px',
         width: '100%',
         opacity: 0.8,
     },
     cardInner: {
         display: 'flex',
         alignItems: 'center',
-        gap: '14px',
-        padding: '14px 18px',
+        gap: '12px',
+        padding: '12px 16px',
     },
     iconWrap: {
-        width: '40px',
-        height: '40px',
-        borderRadius: '10px',
+        width: '34px',
+        height: '34px',
+        borderRadius: '8px',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         flexShrink: 0,
     },
-    icon: {
-        fontSize: '16px',
-        lineHeight: 1,
-    },
     textGroup: {
         display: 'flex',
         flexDirection: 'column',
-        gap: '3px',
+        gap: '2px',
     },
     value: {
-        fontSize: '26px',
+        fontSize: '22px',
         fontWeight: 700,
         lineHeight: 1,
         fontVariantNumeric: 'tabular-nums',
     },
     label: {
-        fontSize: '11px',
+        fontSize: '10.5px',
         fontWeight: 500,
         color: '#475569',
         letterSpacing: '0.05em',

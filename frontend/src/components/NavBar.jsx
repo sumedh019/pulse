@@ -15,15 +15,10 @@ export default function NavBar() {
 
     return (
         <nav style={styles.nav}>
-            {/* Brand */}
+            {/* Brand — plain wordmark, no icon box */}
             <div style={styles.brand}>
-                <div style={styles.brandIconWrap}>
-                    <span style={styles.brandIcon}>⬡</span>
-                </div>
-                <div style={styles.brandText}>
-                    <span style={styles.brandName}>PULSE</span>
-                    <span style={styles.brandSub}>by Sarvaksh</span>
-                </div>
+                <span style={styles.brandName}>PULSE</span>
+                <span style={styles.brandSub}>SARVAKSH</span>
             </div>
 
             <div style={styles.divider} />
@@ -64,61 +59,40 @@ const styles = {
         display: 'flex',
         alignItems: 'center',
         gap: '0px',
-        height: '56px',
-        padding: '0 28px',
+        height: '48px',
+        padding: '0 24px',
         background: '#0d1225',
         borderBottom: '1px solid #1a2035',
         position: 'sticky',
         top: 0,
         zIndex: 100,
-        boxShadow: '0 1px 0 #1a2035, 0 4px 24px rgba(0,0,0,0.4)',
     },
     brand: {
         display: 'flex',
-        alignItems: 'center',
-        gap: '10px',
-        marginRight: '8px',
+        alignItems: 'baseline',
+        gap: '8px',
+        marginRight: '4px',
         flexShrink: 0,
-    },
-    brandIconWrap: {
-        width: '32px',
-        height: '32px',
-        borderRadius: '8px',
-        background: 'linear-gradient(135deg, #00d4aa22, #00d4aa44)',
-        border: '1px solid #00d4aa55',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    brandIcon: {
-        fontSize: '16px',
-        color: '#00d4aa',
-        lineHeight: 1,
-    },
-    brandText: {
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '1px',
     },
     brandName: {
         fontSize: '14px',
-        fontWeight: 700,
-        letterSpacing: '0.14em',
+        fontWeight: 800,
+        letterSpacing: '0.18em',
         color: '#f1f5f9',
         lineHeight: 1,
     },
     brandSub: {
         fontSize: '9px',
-        color: '#00d4aa99',
-        letterSpacing: '0.1em',
-        textTransform: 'uppercase',
+        fontWeight: 600,
+        color: '#475569',
+        letterSpacing: '0.14em',
         lineHeight: 1,
     },
     divider: {
         width: '1px',
-        height: '24px',
+        height: '20px',
         background: '#1a2035',
-        margin: '0 20px',
+        margin: '0 18px',
         flexShrink: 0,
     },
     links: {
@@ -128,8 +102,8 @@ const styles = {
         flex: 1,
     },
     link: {
-        padding: '6px 14px',
-        fontSize: '13px',
+        padding: '5px 12px',
+        fontSize: '12.5px',
         fontWeight: 500,
         color: '#64748b',
         textDecoration: 'none',
@@ -150,14 +124,15 @@ const styles = {
         display: 'inline-flex',
         alignItems: 'center',
         justifyContent: 'center',
-        minWidth: '18px',
-        height: '18px',
+        minWidth: '17px',
+        height: '17px',
         padding: '0 5px',
         fontSize: '10px',
         fontWeight: 700,
         color: '#fff',
         background: '#ef4444',
         borderRadius: '9px',
+        fontVariantNumeric: 'tabular-nums',
     },
     statusWrap: {
         display: 'flex',
