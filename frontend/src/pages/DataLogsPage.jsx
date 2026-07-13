@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Download, ChevronRight, AlertTriangle } from 'lucide-react'
 import { getAllDevices, getLatestTelemetry, getTelemetryHistory } from '../services/api'
 import useGenericSensorStore from '../store/genericSensorStore'
 import GenericSensorPanel from '../components/GenericSensorPanel'
@@ -9,7 +10,6 @@ function spo2Color(v) { if (!v) return '#94a3b8'; if (v < 90) return '#f97316'; 
 function tempColor(v) { if (!v) return '#94a3b8'; if (v > 39.5) return '#f97316'; return '#94a3b8' }
 
 function toISODate(ts) {
-    // Returns YYYY-MM-DD from a Date or timestamp
     return new Date(ts).toISOString().slice(0, 10)
 }
 
@@ -36,22 +36,20 @@ function exportCSV(rows) {
 // ── main component ───────────────────────────────────────
 export default function DataLogsPage() {
     const [activeTab, setActiveTab]     = useState('telemetry')
-    const [allRows, setAllRows]         = useState([])       // unfiltered full dataset
-    const [devices, setDevices]         = useState([])       // device list for dropdown
+    const [allRows, setAllRows]         = useState([])
+    const [devices, setDevices]         = useState([])
     const [loading, setLoading]         = useState(true)
     const [openPanel, setOpenPanel]     = useState(null)
 
-    // filter state
     const [fromDate, setFromDate]       = useState('')
     const [toDate, setToDate]           = useState('')
     const [deviceFilter, setDeviceFilter] = useState('all')
-    const [rangeMode, setRangeMode]     = useState(false)    // true when a range query is active
+    const [rangeMode, setRangeMode]     = useState(false)
 
     const fetchLatest    = useGenericSensorStore((s) => s.fetchLatest)
     const getAllLatest    = useGenericSensorStore((s) => s.getAllLatest)
     const genericRows    = getAllLatest()
 
-    // ── initial load ──────────────────────────────────────
     useEffect(() => {
         async function loadLatest() {
             setLoading(true)
@@ -74,7 +72,6 @@ export default function DataLogsPage() {
         fetchLatest()
     }, [])
 
-    // ── range fetch ───────────────────────────────────────
     async function applyRange() {
         if (!fromDate || !toDate) return
         setLoading(true)
@@ -102,7 +99,6 @@ export default function DataLogsPage() {
         setToDate('')
         setDeviceFilter('all')
         setRangeMode(false)
-        // reload latest
         setLoading(true)
         Promise.all(
             devices.map((d) =>
@@ -114,7 +110,6 @@ export default function DataLogsPage() {
         })
     }
 
-    // ── filtered view ─────────────────────────────────────
     const visibleRows = deviceFilter === 'all'
         ? allRows
         : allRows.filter((r) => r.deviceId === deviceFilter)
@@ -208,10 +203,12 @@ export default function DataLogsPage() {
                                 disabled={visibleRows.length === 0}
                                 style={{
                                     ...styles.btn,
+                                    ...styles.exportBtn,
                                     ...(visibleRows.length === 0 ? styles.btnDisabled : styles.btnExport)
                                 }}
                             >
-                                ↓ Export CSV
+                                <Download size={13} strokeWidth={2.2} />
+                                Export CSV
                             </button>
                         </div>
                     </div>
@@ -239,8 +236,10 @@ export default function DataLogsPage() {
                                 <span style={{ ...styles.td, ...styles.mono }}>{t.hrv?.toFixed(0) ?? '—'}</span>
                                 <span style={{ ...styles.td, ...styles.mono }}>{t.steps ?? '—'}</span>
                                 <span style={{ ...styles.td, ...styles.mono }}>{t.stress ?? '—'}</span>
-                                <span style={{ ...styles.td, color: t.fallAlert ? '#ef4444' : '#334155' }}>
-                                    {t.fallAlert ? '⚠ YES' : 'NO'}
+                                <span style={{ ...styles.td, color: t.fallAlert ? '#ef4444' : '#334155', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                    {t.fallAlert
+                                        ? <><AlertTriangle size={11} strokeWidth={2.2} /> YES</>
+                                        : 'NO'}
                                 </span>
                                 <span style={{ ...styles.td, ...styles.mono, color: '#64748b' }}>{t.place ?? '—'}</span>
                                 <span style={{ ...styles.td, ...styles.mono, color: '#334155', fontSize: '10px' }}>
@@ -284,7 +283,7 @@ export default function DataLogsPage() {
     )
 }
 
-// ── GenericSensorRow (unchanged) ─────────────────────────
+// ── GenericSensorRow ─────────────────────────
 function GenericSensorRow({ reading, onClick }) {
     const entries = Object.entries(reading.readings ?? {})
     return (
@@ -311,23 +310,25 @@ function GenericSensorRow({ reading, onClick }) {
                     ))
                 )}
             </div>
-            <div style={gsStyles.arrow}>›</div>
+            <div style={gsStyles.arrow}>
+                <ChevronRight size={16} strokeWidth={2} />
+            </div>
         </div>
     )
 }
 
 // ── Styles ───────────────────────────────────────────────
 const styles = {
-    page:    { display: 'flex', flexDirection: 'column', gap: '16px' },
-    header:  { display: 'flex', flexDirection: 'column', gap: '4px' },
-    title:   { fontSize: '18px', fontWeight: 700, color: '#f1f5f9' },
+    page:    { display: 'flex', flexDirection: 'column', gap: '14px' },
+    header:  { display: 'flex', flexDirection: 'column', gap: '3px' },
+    title:   { fontSize: '17px', fontWeight: 700, color: '#f1f5f9' },
     sub:     { fontSize: '12px', color: '#475569' },
     tabBar:  { display: 'flex', gap: '2px', borderBottom: '1px solid #1e2530' },
     tab: {
         display: 'flex',
         alignItems: 'center',
         gap: '6px',
-        padding: '8px 18px',
+        padding: '8px 16px',
         background: 'none',
         border: 'none',
         borderBottom: '2px solid transparent',
@@ -346,15 +347,16 @@ const styles = {
         padding: '1px 6px',
         borderRadius: '10px',
         fontFamily: 'monospace',
+        fontVariantNumeric: 'tabular-nums',
     },
     filterBar: {
         display: 'flex',
         alignItems: 'flex-end',
-        gap: '16px',
-        padding: '14px 18px',
+        gap: '14px',
+        padding: '13px 16px',
         background: '#0d1225',
         border: '1px solid #1a2035',
-        borderRadius: '10px',
+        borderRadius: '8px',
         flexWrap: 'wrap',
     },
     filterGroup: {
@@ -408,6 +410,11 @@ const styles = {
         cursor: 'pointer',
         transition: 'opacity 0.15s',
     },
+    exportBtn: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: '6px',
+    },
     btnPrimary:  { background: '#00d4aa22', color: '#00d4aa', border: '1px solid #00d4aa44' },
     btnGhost:    { background: '#1a203544', color: '#475569', border: '1px solid #1a2035' },
     btnExport:   { background: '#6366f122', color: '#6366f1', border: '1px solid #6366f144' },
@@ -426,8 +433,8 @@ const styles = {
         background: '#080c12',
     },
     th:   { fontSize: '10px', fontWeight: 600, color: '#334155', letterSpacing: '0.07em', textTransform: 'uppercase', fontFamily: 'monospace' },
-    row:  { display: 'grid', gridTemplateColumns: '1.5fr repeat(9, 1fr)', padding: '9px 16px', borderBottom: '1px solid #0d1520', alignItems: 'center' },
-    td:   { fontSize: '12px', color: '#94a3b8' },
+    row:  { display: 'grid', gridTemplateColumns: '1.5fr repeat(9, 1fr)', padding: '8px 16px', borderBottom: '1px solid #0d1520', alignItems: 'center' },
+    td:   { fontSize: '12px', color: '#94a3b8', fontVariantNumeric: 'tabular-nums' },
     mono: { fontFamily: 'monospace' },
     empty: { padding: '24px', textAlign: 'center', fontSize: '12px', color: '#334155', fontFamily: 'monospace' },
     gsHint: { padding: '8px 16px', fontSize: '10px', color: '#334155', fontFamily: 'monospace', borderBottom: '1px solid #0d1520', background: '#080c12' },
@@ -461,7 +468,7 @@ const gsStyles = {
         minWidth: '80px',
     },
     chipLabel: { fontSize: '9px', fontWeight: 600, color: '#475569', letterSpacing: '0.08em', fontFamily: 'monospace' },
-    chipValue: { fontSize: '14px', fontWeight: 700, color: '#94a3b8', fontFamily: 'monospace' },
+    chipValue: { fontSize: '14px', fontWeight: 700, color: '#94a3b8', fontFamily: 'monospace', fontVariantNumeric: 'tabular-nums' },
     noReadings: { fontSize: '11px', color: '#334155', fontFamily: 'monospace' },
-    arrow: { fontSize: '18px', color: '#334155', paddingLeft: '8px' },
+    arrow: { color: '#334155', paddingLeft: '8px', display: 'flex', alignItems: 'center' },
 }

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { X, AlertTriangle } from 'lucide-react'
 import {
     LineChart, Line, YAxis, ReferenceLine,
     ResponsiveContainer, Tooltip
@@ -142,7 +143,8 @@ export default function MinerDetailPanel({ deviceId, onClose, subscribeToDevice 
                     <div style={styles.alarmBanner}>
                         {criticalAlerts.map((a) => (
                             <span key={a.id} style={styles.alarmText}>
-                                ⚠ {a.type} — {a.message}
+                                <AlertTriangle size={13} strokeWidth={2.2} style={{ flexShrink: 0 }} />
+                                {a.type} — {a.message}
                             </span>
                         ))}
                     </div>
@@ -161,7 +163,9 @@ export default function MinerDetailPanel({ deviceId, onClose, subscribeToDevice 
                                 : 'Waiting for data...'}
                         </span>
                     </div>
-                    <button style={styles.closeBtn} onClick={onClose}>✕</button>
+                    <button style={styles.closeBtn} onClick={onClose}>
+                        <X size={14} strokeWidth={2.2} />
+                    </button>
                 </div>
 
                 {/* Charts grid */}
@@ -228,6 +232,9 @@ const styles = {
         fontWeight: 600,
         color: '#fca5a5',
         letterSpacing: '0.04em',
+        display: 'flex',
+        alignItems: 'center',
+        gap: '6px',
     },
     header: {
         display: 'flex',
@@ -271,10 +278,13 @@ const styles = {
         background: 'none',
         border: '1px solid #1a2035',
         color: '#475569',
-        fontSize: '14px',
         cursor: 'pointer',
-        padding: '6px 12px',
+        width: '30px',
+        height: '30px',
         borderRadius: '6px',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
         transition: 'border-color 0.15s, color 0.15s',
     },
     chartsGrid: {

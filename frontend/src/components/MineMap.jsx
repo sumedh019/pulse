@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import { X, Pencil, Check, Plus, Video, ArrowRight, Trash2 } from 'lucide-react'
 import useDeviceStore from '../store/deviceStore'
 import useAlertStore from '../store/alertStore'
 import useZoneStore from '../store/zoneStore'
@@ -35,7 +36,6 @@ function svgPoint(svgEl, clientX, clientY) {
     return pt.matrixTransform(svgEl.getScreenCTM().inverse())
 }
 
-// Determine zone health color based on alerts in that zone
 function zoneHealthColor(minerIds, hasCritical, alerts) {
     const zoneAlerts = alerts.filter((a) => minerIds.includes(a.deviceId))
     if (zoneAlerts.some((a) => a.severity === 'CRITICAL') || minerIds.some((id) => hasCritical(id))) {
@@ -103,7 +103,9 @@ function ZoneSidebar({ zone, minerIds, devices, hasCritical, cameras, getLatestF
         <div style={sidebarStyles.wrapper}>
             <div style={sidebarStyles.header}>
                 <span style={sidebarStyles.zoneName}>ZONE {zone.name}</span>
-                <button style={sidebarStyles.closeBtn} onClick={onClose}>✕</button>
+                <button style={sidebarStyles.closeBtn} onClick={onClose}>
+                    <X size={13} strokeWidth={2.2} />
+                </button>
             </div>
 
             {/* Miners */}
@@ -144,7 +146,7 @@ function ZoneSidebar({ zone, minerIds, devices, hasCritical, cameras, getLatestF
                             {vitals && (
                                 <div style={sidebarStyles.vitalsRow}>
                                     <VitalChip label="HR" value={vitals.heartRate ? `${Math.round(vitals.heartRate)} bpm` : '—'} warn={vitals.heartRate > 120 || vitals.heartRate < 40} />
-                                    <VitalChip label="SpO₂" value={vitals.spO2 ? `${Math.round(vitals.spO2)}%` : '—'} warn={vitals.spO2 < 90} />
+                                    <VitalChip label="SpO₂" value={vitals.spo2 ? `${Math.round(vitals.spo2)}%` : '—'} warn={vitals.spo2 < 90} />
                                     <VitalChip label="Temp" value={vitals.temperature ? `${vitals.temperature.toFixed(1)}°` : '—'} warn={vitals.temperature > 39.5} />
                                 </div>
                             )}
@@ -220,10 +222,9 @@ export default function MineMap({ subscribeToDevice }) {
     const fetchCameraSensors  = useCameraStore((s) => s.fetchCameraSensors)
 
     const [selectedMiner,  setSelectedMiner]  = useState(null)
-    const [selectedZone,   setSelectedZone]   = useState(null)   // zone sidebar
+    const [selectedZone,   setSelectedZone]   = useState(null)
     const [hoveredMiner,   setHoveredMiner]   = useState(null)
 
-    // Edit mode
     const [editMode,    setEditMode]    = useState(false)
     const [tunnelStart, setTunnelStart] = useState(null)
     const [dragging,    setDragging]    = useState(null)
@@ -238,18 +239,15 @@ export default function MineMap({ subscribeToDevice }) {
         fetchCameraSensors()
     }, [])
 
-    // ── Modal helpers ─────────────────────────────────────────
     function openModal(title, placeholder, defaultValue, onConfirm) {
         setModal({ title, placeholder, defaultValue, onConfirm })
     }
     function closeModal() { setModal(null) }
 
-    // ── SVG background click ──────────────────────────────────
     function handleSvgClick(e) {
         if (contextMenu) closeContextMenu()
     }
 
-    // ── Add Zone button ───────────────────────────────────────
     function handleAddZone() {
         openModal('New Zone', 'Zone name (e.g. G)', '', (name) => {
             const x = Math.round(SVG_W / 2 + (Math.random() - 0.5) * 80)
@@ -259,7 +257,6 @@ export default function MineMap({ subscribeToDevice }) {
         })
     }
 
-    // ── Zone click ────────────────────────────────────────────
     function handleZoneClick(e, zone) {
         e.stopPropagation()
         closeContextMenu()
@@ -271,7 +268,6 @@ export default function MineMap({ subscribeToDevice }) {
                 setContextMenu({ type: 'zone', id: zone.id, name: zone.name, x: e.clientX, y: e.clientY })
             }
         } else {
-            // View mode — open zone sidebar
             setSelectedZone(selectedZone?.id === zone.id ? null : zone)
         }
     }
@@ -290,7 +286,6 @@ export default function MineMap({ subscribeToDevice }) {
         setContextMenu({ type: 'camera', id: cam.id, zoneId: cam.zoneId, udpPort: cam.udpPort, x: e.clientX, y: e.clientY })
     }
 
-    // ── Drag ──────────────────────────────────────────────────
     function handleDragStart(e, type, id) {
         if (!editMode) return
         e.stopPropagation()
@@ -327,7 +322,6 @@ export default function MineMap({ subscribeToDevice }) {
 
     function closeContextMenu() { setContextMenu(null) }
 
-    // ── Context menu actions ──────────────────────────────────
     function ctxStartTunnel() {
         setTunnelStart(contextMenu.id)
         closeContextMenu()
@@ -399,14 +393,16 @@ export default function MineMap({ subscribeToDevice }) {
                         )}
                         {editMode && (
                             <button style={styles.addZoneBtn} onClick={handleAddZone}>
-                                + Add Zone
+                                <Plus size={13} strokeWidth={2.2} /> Add Zone
                             </button>
                         )}
                         <button
                             style={{ ...styles.editBtn, ...(editMode ? styles.editBtnActive : {}) }}
                             onClick={() => { setEditMode((v) => !v); setTunnelStart(null); closeContextMenu(); setSelectedZone(null) }}
                         >
-                            {editMode ? '✓ Done Editing' : '✎ Edit Layout'}
+                            {editMode
+                                ? <><Check size={13} strokeWidth={2.2} /> Done Editing</>
+                                : <><Pencil size={13} strokeWidth={2.2} /> Edit Layout</>}
                         </button>
                         <div style={styles.legend}>
                             <LegendDot color="#22c55e" label="Online" />
@@ -419,7 +415,6 @@ export default function MineMap({ subscribeToDevice }) {
 
                 {/* Map + Sidebar */}
                 <div style={{ display: 'flex', flex: 1, overflow: 'hidden' }}>
-                    {/* SVG */}
                     <svg
                         ref={svgRef}
                         viewBox={`0 0 ${SVG_W} ${SVG_H}`}
@@ -464,7 +459,6 @@ export default function MineMap({ subscribeToDevice }) {
 
                             return (
                                 <g key={zone.id}>
-                                    {/* Selection ring */}
                                     {isSelected && !editMode && (
                                         <circle
                                             cx={zone.x} cy={zone.y} r={ZONE_RADIUS + 6}
@@ -473,7 +467,6 @@ export default function MineMap({ subscribeToDevice }) {
                                             style={{ pointerEvents: 'none' }}
                                         />
                                     )}
-                                    {/* Tunnel-start ring */}
                                     {isStart && (
                                         <circle
                                             cx={zone.x} cy={zone.y} r={ZONE_RADIUS + 4}
@@ -513,7 +506,6 @@ export default function MineMap({ subscribeToDevice }) {
                                         >✓</text>
                                     )}
 
-                                    {/* Miner dots — view mode only */}
                                     {!editMode && positions.map((pos, idx) => {
                                         const deviceId   = minerIds[idx]
                                         const isCritical = hasCritical(deviceId)
@@ -552,25 +544,27 @@ export default function MineMap({ subscribeToDevice }) {
                             )
                         })}
 
-                        {/* Cameras */}
+                        {/* Cameras — SVG camera glyph (video shape) instead of hexagon */}
                         {cameras.map((cam) => (
                             <g key={cam.id} style={{ cursor: 'pointer' }}
                                onClick={(e) => handleCameraViewClick(e, cam)}
                                onMouseDown={(e) => { if (editMode) handleDragStart(e, 'camera', cam.id) }}
                             >
-                                <circle cx={cam.x} cy={cam.y} r={10}
+                                <circle cx={cam.x} cy={cam.y} r={11}
                                         fill="#1a1200"
                                         stroke={editMode ? '#fb923c' : '#f97316'}
                                         strokeWidth={editMode ? 2 : 1.5}
                                 />
-                                <text x={cam.x} y={cam.y + 4}
-                                      textAnchor="middle" fontSize="10" fill="#f97316"
-                                      style={{ pointerEvents: 'none' }}
-                                >⬡</text>
+                                {/* camera body */}
+                                <rect x={cam.x - 5} y={cam.y - 3} width={7} height={6} rx={1.2}
+                                      fill="#f97316" style={{ pointerEvents: 'none' }} />
+                                {/* camera lens/triangle */}
+                                <path d={`M ${cam.x + 2} ${cam.y - 1.5} L ${cam.x + 5} ${cam.y - 3} L ${cam.x + 5} ${cam.y + 3} L ${cam.x + 2} ${cam.y + 1.5} Z`}
+                                      fill="#f97316" style={{ pointerEvents: 'none' }} />
                             </g>
                         ))}
 
-                        {/* Edit mode: + badge below each zone to add camera */}
+                        {/* Edit mode: + badge below each zone */}
                         {editMode && zones.map((zone) => (
                             <g key={`addcam-${zone.id}`} style={{ cursor: 'pointer' }}
                                onClick={(e) => {
@@ -644,18 +638,30 @@ function ContextMenu({ menu, onStartTunnel, onAddCamera, onDeleteZone, onDeleteT
     return (
         <div style={{ ...ctxStyles.menu, top: menu.y, left: menu.x }} onClick={(e) => e.stopPropagation()}>
             {menu.type === 'zone' && (<>
-                <button style={ctxStyles.item} onClick={onStartTunnel}>⟶ Draw Tunnel From Here</button>
-                <button style={ctxStyles.item} onClick={onAddCamera}>+ Add Camera</button>
+                <button style={ctxStyles.item} onClick={onStartTunnel}>
+                    <ArrowRight size={13} strokeWidth={2} /> Draw Tunnel From Here
+                </button>
+                <button style={ctxStyles.item} onClick={onAddCamera}>
+                    <Video size={13} strokeWidth={2} /> Add Camera
+                </button>
                 <div style={ctxStyles.divider} />
-                <button style={{ ...ctxStyles.item, ...ctxStyles.danger }} onClick={onDeleteZone}>✕ Delete Zone</button>
+                <button style={{ ...ctxStyles.item, ...ctxStyles.danger }} onClick={onDeleteZone}>
+                    <Trash2 size={13} strokeWidth={2} /> Delete Zone
+                </button>
             </>)}
             {menu.type === 'tunnel' && (
-                <button style={{ ...ctxStyles.item, ...ctxStyles.danger }} onClick={onDeleteTunnel}>✕ Delete Tunnel</button>
+                <button style={{ ...ctxStyles.item, ...ctxStyles.danger }} onClick={onDeleteTunnel}>
+                    <Trash2 size={13} strokeWidth={2} /> Delete Tunnel
+                </button>
             )}
             {menu.type === 'camera' && (<>
-                <button style={ctxStyles.item} onClick={onEditCamera}>✎ Edit UDP Port</button>
+                <button style={ctxStyles.item} onClick={onEditCamera}>
+                    <Pencil size={13} strokeWidth={2} /> Edit UDP Port
+                </button>
                 <div style={ctxStyles.divider} />
-                <button style={{ ...ctxStyles.item, ...ctxStyles.danger }} onClick={onDeleteCamera}>✕ Delete Camera</button>
+                <button style={{ ...ctxStyles.item, ...ctxStyles.danger }} onClick={onDeleteCamera}>
+                    <Trash2 size={13} strokeWidth={2} /> Delete Camera
+                </button>
             </>)}
             <div style={ctxStyles.divider} />
             <button style={ctxStyles.item} onClick={onClose}>Cancel</button>
@@ -667,7 +673,7 @@ function LegendDot({ color, label, isCamera }) {
     return (
         <div style={styles.legendItem}>
             {isCamera
-                ? <span style={{ color: '#f97316', fontSize: '12px' }}>⬡</span>
+                ? <Video size={11} strokeWidth={2} style={{ color: '#f97316' }} />
                 : <div style={{ ...styles.legendDot, background: color }} />}
             <span style={styles.legendLabel}>{label}</span>
         </div>
@@ -677,15 +683,15 @@ function LegendDot({ color, label, isCamera }) {
 // ── Styles ────────────────────────────────────────────────────
 const styles = {
     outer:       { position: 'relative' },
-    wrapper:     { background: '#0d1225', border: '1px solid #1a2035', borderRadius: '10px', overflow: 'hidden' },
-    header:      { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 18px', borderBottom: '1px solid #1a2035', flexWrap: 'wrap', gap: '8px' },
+    wrapper:     { background: '#0d1225', border: '1px solid #1a2035', borderRadius: '8px', overflow: 'hidden' },
+    header:      { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '11px 16px', borderBottom: '1px solid #1a2035', flexWrap: 'wrap', gap: '8px' },
     headerRight: { display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' },
-    title:       { fontSize: '12px', fontWeight: 600, color: '#475569', letterSpacing: '0.08em', textTransform: 'uppercase' },
+    title:       { fontSize: '11.5px', fontWeight: 600, color: '#475569', letterSpacing: '0.08em', textTransform: 'uppercase' },
     hint:        { fontSize: '11px', color: '#6366f1' },
-    editBtn:     { fontSize: '12px', fontWeight: 500, padding: '6px 14px', borderRadius: '8px', border: '1px solid #1a2035', background: '#0d1225', color: '#475569', cursor: 'pointer' },
+    editBtn:     { display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 500, padding: '6px 12px', borderRadius: '7px', border: '1px solid #1a2035', background: '#0d1225', color: '#475569', cursor: 'pointer' },
     editBtnActive: { border: '1px solid #6366f160', color: '#6366f1', background: '#6366f112' },
-    addZoneBtn:  { fontSize: '12px', fontWeight: 500, padding: '6px 14px', borderRadius: '8px', border: '1px solid #00d4aa40', background: '#00d4aa10', color: '#00d4aa', cursor: 'pointer' },
-    legend:      { display: 'flex', gap: '14px', alignItems: 'center' },
+    addZoneBtn:  { display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 500, padding: '6px 12px', borderRadius: '7px', border: '1px solid #00d4aa40', background: '#00d4aa10', color: '#00d4aa', cursor: 'pointer' },
+    legend:      { display: 'flex', gap: '12px', alignItems: 'center' },
     legendItem:  { display: 'flex', alignItems: 'center', gap: '5px' },
     legendDot:   { width: '7px', height: '7px', borderRadius: '50%' },
     legendLabel: { fontSize: '11px', color: '#475569' },
@@ -693,8 +699,8 @@ const styles = {
 }
 
 const ctxStyles = {
-    menu:    { position: 'fixed', background: '#0d1225', border: '1px solid #1a2035', borderRadius: '10px', padding: '6px', zIndex: 1000, minWidth: '190px', boxShadow: '0 16px 48px rgba(0,0,0,0.6)' },
-    item:    { display: 'block', width: '100%', padding: '8px 14px', background: 'none', border: 'none', borderRadius: '6px', color: '#94a3b8', fontSize: '13px', textAlign: 'left', cursor: 'pointer' },
+    menu:    { position: 'fixed', background: '#0d1225', border: '1px solid #1a2035', borderRadius: '10px', padding: '6px', zIndex: 1000, minWidth: '200px', boxShadow: '0 16px 48px rgba(0,0,0,0.6)' },
+    item:    { display: 'flex', alignItems: 'center', gap: '9px', width: '100%', padding: '8px 12px', background: 'none', border: 'none', borderRadius: '6px', color: '#94a3b8', fontSize: '13px', textAlign: 'left', cursor: 'pointer' },
     danger:  { color: '#ef4444' },
     divider: { height: '1px', background: '#1a2035', margin: '4px 0' },
 }
@@ -721,7 +727,6 @@ const modalStyles = {
     confirm: { padding: '7px 18px', background: '#00d4aa15', border: '1px solid #00d4aa40', borderRadius: '8px', color: '#00d4aa', fontSize: '13px', fontWeight: 600, cursor: 'pointer' },
 }
 
-// ── Sidebar styles ────────────────────────────────────────────
 const sidebarStyles = {
     wrapper: {
         width: '260px',
@@ -736,7 +741,7 @@ const sidebarStyles = {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        padding: '14px 16px',
+        padding: '12px 14px',
         borderBottom: '1px solid #1a2035',
         flexShrink: 0,
     },
@@ -751,10 +756,11 @@ const sidebarStyles = {
         background: 'none',
         border: 'none',
         color: '#475569',
-        fontSize: '14px',
         cursor: 'pointer',
-        padding: '2px 6px',
+        padding: '2px 4px',
         borderRadius: '4px',
+        display: 'flex',
+        alignItems: 'center',
     },
     section: {
         padding: '12px 14px',

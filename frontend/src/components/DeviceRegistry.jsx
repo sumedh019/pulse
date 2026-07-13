@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { X, Crosshair, AlertTriangle } from 'lucide-react'
 import useDeviceStore from '../store/deviceStore'
 
 function statusStyle(status) {
@@ -116,7 +117,9 @@ export default function DeviceRegistry({ subscribeToDevice }) {
                             <div style={styles.detailId}>{selected.deviceId}</div>
                             <div style={styles.detailType}>{selected.type ?? 'wearable'}</div>
                         </div>
-                        <button onClick={() => setSelectedId(null)} style={styles.closeBtn}>✕</button>
+                        <button onClick={() => setSelectedId(null)} style={styles.closeBtn}>
+                            <X size={14} strokeWidth={2.2} />
+                        </button>
                     </div>
 
                     {/* Status row */}
@@ -163,8 +166,12 @@ export default function DeviceRegistry({ subscribeToDevice }) {
                         </div>
                         <div style={styles.infoItem}>
                             <span style={styles.infoLabel}>Fall Alert</span>
-                            <span style={{ ...styles.infoValue, color: vitals.fallAlert ? '#ef4444' : '#00d4aa' }}>
-                                {vitals.fallAlert == null ? '—' : vitals.fallAlert ? '⚠ DETECTED' : 'None'}
+                            <span style={{ ...styles.infoValue, color: vitals.fallAlert ? '#ef4444' : '#00d4aa', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                {vitals.fallAlert == null
+                                    ? '—'
+                                    : vitals.fallAlert
+                                        ? <><AlertTriangle size={12} strokeWidth={2.2} /> DETECTED</>
+                                        : 'None'}
                             </span>
                         </div>
                     </div>
@@ -182,7 +189,7 @@ export default function DeviceRegistry({ subscribeToDevice }) {
                 </div>
             ) : (
                 <div style={styles.emptyDetail}>
-                    <div style={styles.emptyIcon}>⌖</div>
+                    <Crosshair size={26} strokeWidth={1.5} style={{ color: '#1a2035' }} />
                     <div style={styles.emptyText}>Select a device to view details</div>
                 </div>
             )}
@@ -201,14 +208,14 @@ function stressColor(s) { if (!s) return '#e2e8f0'; if (s === 'HIGH') return '#e
 const styles = {
     outer: {
         display: 'flex',
-        gap: '16px',
+        gap: '14px',
         alignItems: 'flex-start',
     },
     listPanel: {
         flex: 1,
         background: '#0d1225',
         border: '1px solid #1a2035',
-        borderRadius: '10px',
+        borderRadius: '8px',
         overflow: 'hidden',
         display: 'flex',
         flexDirection: 'column',
@@ -218,11 +225,11 @@ const styles = {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        padding: '14px 18px',
+        padding: '11px 16px',
         borderBottom: '1px solid #1a2035',
     },
     title: {
-        fontSize: '12px',
+        fontSize: '11.5px',
         fontWeight: 600,
         color: '#475569',
         letterSpacing: '0.08em',
@@ -232,11 +239,12 @@ const styles = {
         fontSize: '11px',
         color: '#334155',
         fontFamily: 'monospace',
+        fontVariantNumeric: 'tabular-nums',
     },
     tableHeader: {
         display: 'grid',
         gridTemplateColumns: '2fr 1fr 1.5fr 1fr 1fr',
-        padding: '8px 18px',
+        padding: '7px 16px',
         borderBottom: '1px solid #1a2035',
         background: '#080d1a',
     },
@@ -263,7 +271,7 @@ const styles = {
         display: 'grid',
         gridTemplateColumns: '2fr 1fr 1.5fr 1fr 1fr',
         alignItems: 'center',
-        padding: '10px 18px',
+        padding: '8px 16px',
         borderBottom: '1px solid #1a203520',
         transition: 'background 0.15s',
     },
@@ -291,11 +299,11 @@ const styles = {
         flexShrink: 0,
         background: '#0d1225',
         border: '1px solid #1a2035',
-        borderRadius: '10px',
-        padding: '18px',
+        borderRadius: '8px',
+        padding: '16px',
         display: 'flex',
         flexDirection: 'column',
-        gap: '14px',
+        gap: '13px',
     },
     detailHeader: {
         display: 'flex',
@@ -317,12 +325,15 @@ const styles = {
     },
     closeBtn: {
         background: 'none',
-        border: 'none',
+        border: '1px solid #1a2035',
         color: '#475569',
-        fontSize: '14px',
         cursor: 'pointer',
-        padding: '2px 6px',
-        borderRadius: '4px',
+        width: '28px',
+        height: '28px',
+        borderRadius: '6px',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
     },
     statusRow: {
         display: 'flex',
@@ -402,6 +413,7 @@ const styles = {
         fontSize: '18px',
         fontFamily: 'monospace',
         fontWeight: 700,
+        fontVariantNumeric: 'tabular-nums',
     },
     chipUnit: {
         fontSize: '11px',
@@ -420,17 +432,13 @@ const styles = {
         flexShrink: 0,
         background: '#0d1225',
         border: '1px solid #1a2035',
-        borderRadius: '10px',
+        borderRadius: '8px',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
         gap: '10px',
         minHeight: '200px',
-    },
-    emptyIcon: {
-        fontSize: '28px',
-        color: '#1a2035',
     },
     emptyText: {
         fontSize: '12px',

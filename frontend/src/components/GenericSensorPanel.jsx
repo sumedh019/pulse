@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { X } from 'lucide-react'
 import useGenericSensorStore from '../store/genericSensorStore'
 import { LineChart, Line, ResponsiveContainer, Tooltip, YAxis } from 'recharts'
 
@@ -58,7 +59,9 @@ export default function GenericSensorPanel({ deviceId, onClose }) {
                     </div>
                     <div style={styles.headerRight}>
                         <span style={styles.live}>● LIVE</span>
-                        <button style={styles.closeBtn} onClick={onClose}>✕</button>
+                        <button style={styles.closeBtn} onClick={onClose}>
+                            <X size={13} strokeWidth={2.2} />
+                        </button>
                     </div>
                 </div>
 
@@ -218,10 +221,13 @@ const styles = {
         background: 'none',
         border: '1px solid #1e2530',
         color: '#64748b',
-        fontSize: '13px',
         cursor: 'pointer',
-        padding: '3px 9px',
-        borderRadius: '4px',
+        width: '28px',
+        height: '28px',
+        borderRadius: '5px',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
     },
     grid: {
         display: 'grid',
@@ -255,6 +261,7 @@ const styles = {
         fontWeight: 700,
         color: '#00d4aa',
         fontFamily: 'monospace',
+        fontVariantNumeric: 'tabular-nums',
     },
     chartWrap: {
         flex: 1,
