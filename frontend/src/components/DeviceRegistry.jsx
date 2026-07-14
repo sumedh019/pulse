@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { X, Crosshair, AlertTriangle } from 'lucide-react'
 import useDeviceStore from '../store/deviceStore'
 
@@ -33,17 +33,17 @@ export default function DeviceRegistry({ subscribeToDevice }) {
     const loading      = useDeviceStore((s) => s.loading)
 
     const [selectedId, setSelectedId] = useState(null)
-    const unsubRef = useRef(null)
 
     useEffect(() => { fetchDevices() }, [])
 
-    // Subscribe to live telemetry for selected device
-    useEffect(() => {
-        if (unsubRef.current) { unsubRef.current(); unsubRef.current = null }
-        if (!selectedId || !subscribeToDevice) return
-        unsubRef.current = subscribeToDevice(selectedId)
-        return () => { if (unsubRef.current) { unsubRef.current(); unsubRef.current = null } }
-    }, [selectedId])
+    // NOTE: no per-device subscribeToDevice call here. The detail panel below
+    // reads live vitals from deviceStore.lastVitals, which the broadcast
+    // /topic/telemetry handler in useWebSocket already keeps up to date.
+    // The previous code called subscribeToDevice(selectedId) WITHOUT a
+    // callback, which registered `undefined` in the hook's listener Set —
+    // the next telemetry for that device then threw a TypeError inside the
+    // STOMP message handler and silently killed every listener registered
+    // after it (e.g. an open MinerDetailPanel for the same device).
 
     const selected = selectedId ? devices.find((d) => d.deviceId === selectedId) : null
     const vitals   = selected?.lastVitals ?? {}

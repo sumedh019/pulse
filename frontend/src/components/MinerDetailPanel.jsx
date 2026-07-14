@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useMemo } from 'react'
 import { X, AlertTriangle } from 'lucide-react'
 import {
     LineChart, Line, YAxis, ReferenceLine,
     ResponsiveContainer, Tooltip
 } from 'recharts'
 import useAlertStore from '../store/alertStore'
+import { getLatestTelemetry } from '../services/api'
 
 const MAX_POINTS = 30
 
@@ -49,6 +50,22 @@ const CHARTS = [
         thresholds: []
     },
 ]
+
+// Build a chart/info data point from a telemetry object (WS push or REST seed)
+function telemetryToPoint(telemetry) {
+    return {
+        t:               Date.now(),
+        heartRate:       telemetry.heartRate,
+        spo2:            telemetry.spo2,
+        temperature:     telemetry.temperature,
+        hrv:             telemetry.hrv,
+        zone:            telemetry.place,
+        wifiRssi:        telemetry.wifiRssi,
+        stress:          telemetry.stress,
+        steps:           telemetry.steps,
+        nearestWearable: telemetry.nearestWearable,
+    }
+}
 
 function VitalChart({ chart, data }) {
     const latest = data.length > 0 ? data[data.length - 1][chart.key] : null
@@ -107,25 +124,49 @@ function VitalChart({ chart, data }) {
 export default function MinerDetailPanel({ deviceId, onClose, subscribeToDevice }) {
     const [data,   setData]   = useState([])
     const [lastTs, setLastTs] = useState(null)
-    const hasCritical    = useAlertStore((s) => s.hasCriticalForDevice(deviceId))
-    const criticalAlerts = useAlertStore((s) =>
-        s.alerts.filter((a) => a.deviceId === deviceId && a.severity === 'CRITICAL')
+
+    // Select the RAW alerts array (stable reference unless the store itself
+    // changes). Deriving the filtered list must NOT happen inside the
+    // selector — .filter() there returns a new array every render, which
+    // breaks Zustand's useSyncExternalStore reference equality check and
+    // causes an infinite render loop ("Maximum update depth exceeded").
+    const alerts       = useAlertStore((s) => s.alerts)
+    const hasCritical  = useAlertStore((s) => s.hasCriticalForDevice(deviceId))
+    const criticalAlerts = useMemo(
+        () => alerts.filter((a) => a.deviceId === deviceId && a.severity === 'CRITICAL'),
+        [alerts, deviceId]
     )
+
     const unsubRef = useRef(null)
 
+    // Seed the panel with the last known telemetry from the REST API so it
+    // shows data immediately on open instead of "Waiting for data..." until
+    // the next live push. If live data arrives before the fetch resolves,
+    // the seed is discarded (only applied while data is still empty).
+    useEffect(() => {
+        let cancelled = false
+        setData([])
+        setLastTs(null)
+
+        getLatestTelemetry(deviceId)
+            .then((res) => {
+                if (cancelled || !res?.data) return
+                const telemetry = res.data
+                setData((prev) => (prev.length > 0 ? prev : [telemetryToPoint(telemetry)]))
+                setLastTs((prev) => prev ?? telemetry.timestamp)
+            })
+            .catch(() => { /* no history for this device — panel just waits for live data */ })
+
+        return () => { cancelled = true }
+    }, [deviceId])
+
+    // Live telemetry subscription
     useEffect(() => {
         if (!subscribeToDevice) return
         unsubRef.current = subscribeToDevice(deviceId, (telemetry) => {
             setLastTs(telemetry.timestamp)
             setData((prev) => {
-                const point = {
-                    t:           Date.now(),
-                    heartRate:   telemetry.heartRate,
-                    spo2:        telemetry.spo2,
-                    temperature: telemetry.temperature,
-                    hrv:         telemetry.hrv,
-                }
-                const next = [...prev, point]
+                const next = [...prev, telemetryToPoint(telemetry)]
                 return next.length > MAX_POINTS ? next.slice(next.length - MAX_POINTS) : next
             })
         })
@@ -181,7 +222,7 @@ export default function MinerDetailPanel({ deviceId, onClose, subscribeToDevice 
                     <InfoPill label="RSSI"    value={latest?.wifiRssi != null ? `${latest.wifiRssi} dBm` : '—'} />
                     <InfoPill label="Stress"  value={latest?.stress          ?? '—'} />
                     <InfoPill label="Steps"   value={latest?.steps           ?? '—'} />
-                    <InfoPill label="Nearest" value={latest?.nearestWearable ?? '—'} />
+                    <InfoPill label="Nearest" value={latest?.nearestWearable || '—'} />
                 </div>
             </div>
         </div>

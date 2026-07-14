@@ -28,7 +28,7 @@ export default function useWebsocket() {
             (client) => {
                 // Broadcast telemetry — update device registry
                 const s1 = subscribe('/topic/telemetry', (telemetry) => {
-                    // console.log('[telemetry payload]', telemetry)
+                    console.log('[telemetry payload]', telemetry)
                     upsertDeviceFromTelemetry(telemetry)
                     const listeners = deviceListenersRef.current[telemetry.deviceId]
                     if (listeners) listeners.forEach((fn) => fn(telemetry))

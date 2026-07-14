@@ -265,6 +265,7 @@ export default function MineMap({ subscribeToDevice }) {
                 if (tunnelStart !== zone.id) addTunnel(tunnelStart, zone.id)
                 setTunnelStart(null)
             } else {
+                setDragging(null)
                 setContextMenu({ type: 'zone', id: zone.id, name: zone.name, x: e.clientX, y: e.clientY })
             }
         } else {
@@ -276,6 +277,7 @@ export default function MineMap({ subscribeToDevice }) {
         if (!editMode) return
         e.stopPropagation()
         closeContextMenu()
+        setDragging(null)
         setContextMenu({ type: 'tunnel', id: tunnel.id, x: e.clientX, y: e.clientY })
     }
 
@@ -283,6 +285,7 @@ export default function MineMap({ subscribeToDevice }) {
         if (!editMode) return
         e.stopPropagation()
         closeContextMenu()
+        setDragging(null)
         setContextMenu({ type: 'camera', id: cam.id, zoneId: cam.zoneId, udpPort: cam.udpPort, x: e.clientX, y: e.clientY })
     }
 
@@ -296,6 +299,12 @@ export default function MineMap({ subscribeToDevice }) {
 
     function handleMouseMove(e) {
         if (!dragging) return
+        // Guard: if the dragged item was deleted mid-drag, kill the drag
+        const exists = dragging.type === 'zone'
+            ? zones.some((z) => z.id === dragging.id)
+            : cameras.some((c) => c.id === dragging.id)
+        if (!exists) { setDragging(null); return }
+
         const pt = svgPoint(svgRef.current, e.clientX, e.clientY)
         const x = Math.round(Math.max(ZONE_RADIUS, Math.min(SVG_W - ZONE_RADIUS, pt.x)))
         const y = Math.round(Math.max(ZONE_RADIUS, Math.min(SVG_H - ZONE_RADIUS, pt.y)))
@@ -312,12 +321,20 @@ export default function MineMap({ subscribeToDevice }) {
 
     async function handleMouseUp() {
         if (!dragging) return
-        const item = dragging.type === 'zone'
-            ? zones.find((z) => z.id === dragging.id)
-            : cameras.find((c) => c.id === dragging.id)
-        if (dragging.type === 'zone') await updateZone(dragging.id, { x: item.x, y: item.y })
-        else                          await updateCamera(dragging.id, { x: item.x, y: item.y })
-        setDragging(null)
+        try {
+            const item = dragging.type === 'zone'
+                ? zones.find((z) => z.id === dragging.id)
+                : cameras.find((c) => c.id === dragging.id)
+            // Guard: item may have been deleted while dragging — do NOT
+            // persist, or a partial ghost document gets recreated in MongoDB
+            if (!item) return
+            if (dragging.type === 'zone') await updateZone(dragging.id, { ...item })
+            else                          await updateCamera(dragging.id, { ...item })
+        } catch (err) {
+            console.error('Failed to persist position:', err)
+        } finally {
+            setDragging(null)
+        }
     }
 
     function closeContextMenu() { setContextMenu(null) }
@@ -331,6 +348,7 @@ export default function MineMap({ subscribeToDevice }) {
         const name = contextMenu.name
         const id   = contextMenu.id
         closeContextMenu()
+        setDragging(null)
         openModal(
             `Delete Zone "${name}"?`,
             `Type "${name}" to confirm`,
@@ -368,6 +386,7 @@ export default function MineMap({ subscribeToDevice }) {
     }
 
     function ctxDeleteCamera() {
+        setDragging(null)
         deleteCamera(contextMenu.id)
         closeContextMenu()
     }
@@ -398,7 +417,7 @@ export default function MineMap({ subscribeToDevice }) {
                         )}
                         <button
                             style={{ ...styles.editBtn, ...(editMode ? styles.editBtnActive : {}) }}
-                            onClick={() => { setEditMode((v) => !v); setTunnelStart(null); closeContextMenu(); setSelectedZone(null) }}
+                            onClick={() => { setEditMode((v) => !v); setTunnelStart(null); setDragging(null); closeContextMenu(); setSelectedZone(null) }}
                         >
                             {editMode
                                 ? <><Check size={13} strokeWidth={2.2} /> Done Editing</>
@@ -424,7 +443,7 @@ export default function MineMap({ subscribeToDevice }) {
                         onMouseMove={handleMouseMove}
                         onMouseUp={handleMouseUp}
                         onMouseLeave={handleMouseUp}
-                        onKeyDown={(e) => { if (e.key === 'Escape') { setTunnelStart(null); closeContextMenu(); setSelectedZone(null) } }}
+                        onKeyDown={(e) => { if (e.key === 'Escape') { setTunnelStart(null); setDragging(null); closeContextMenu(); setSelectedZone(null) } }}
                         tabIndex={0}
                     >
                         {/* Tunnels */}
@@ -569,6 +588,7 @@ export default function MineMap({ subscribeToDevice }) {
                             <g key={`addcam-${zone.id}`} style={{ cursor: 'pointer' }}
                                onClick={(e) => {
                                    e.stopPropagation()
+                                   setDragging(null)
                                    setContextMenu({ type: 'zone', id: zone.id, name: zone.name, x: e.clientX, y: e.clientY })
                                }}
                             >

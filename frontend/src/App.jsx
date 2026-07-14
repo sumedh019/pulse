@@ -19,7 +19,7 @@ export default function App() {
                     <Route path="/"        element={<Overview subscribeToDevice={subscribeToDevice} />} />
                     <Route path="/map"     element={<MineMapPage subscribeToDevice={subscribeToDevice} />} />
                     <Route path="/alerts"  element={<AlertsPage />} />
-                    <Route path="/devices" element={<DevicesPage />} />
+                    <Route path="/devices" element={<DevicesPage subscribeToDevice={subscribeToDevice} />} />
                     <Route path="/cameras" element={<CameraViewPage />} />
                     <Route path="/logs"    element={<DataLogsPage />} />
                 </Routes>
