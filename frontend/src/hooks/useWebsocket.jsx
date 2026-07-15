@@ -10,6 +10,11 @@ import useGenericSensorStore from '../store/genericSensorStore'
  * Mount once at the app root (inside App.jsx).
  * Connects to STOMP, subscribes to all backend topics,
  * and routes incoming messages into the correct Zustand store.
+ *
+ * Exposes:
+ *  - subscribeToDevice(deviceId, cb) — per-device telemetry (MinerDetailPanel)
+ *  - subscribeToStream(cb)           — every TELEMETRY / ZONE_EVENT /
+ *                                      GENERIC_SENSOR message (Data Logs live feed)
  */
 export default function useWebsocket() {
     const subscriptionsRef = useRef([])
@@ -23,15 +28,28 @@ export default function useWebsocket() {
     // Per-device telemetry listeners registry
     const deviceListenersRef = useRef({}) // { [deviceId]: Set<Function> }
 
+    // Global stream listeners (all message types, for Data Logs live feed)
+    const streamListenersRef = useRef(new Set())
+
+    function emitStream(type, payload) {
+        if (streamListenersRef.current.size === 0) return
+        const event = { type, payload, receivedAt: Date.now() }
+        streamListenersRef.current.forEach((fn) => {
+            try { fn(event) } catch (e) { console.error('[WS] stream listener error:', e) }
+        })
+    }
+
     useEffect(() => {
         connectWebSocket(
             (client) => {
-                // Broadcast telemetry — update device registry
+                // Broadcast telemetry — update device registry + per-device listeners + stream
                 const s1 = subscribe('/topic/telemetry', (telemetry) => {
-                    console.log('[telemetry payload]', telemetry)
                     upsertDeviceFromTelemetry(telemetry)
                     const listeners = deviceListenersRef.current[telemetry.deviceId]
-                    if (listeners) listeners.forEach((fn) => fn(telemetry))
+                    if (listeners) listeners.forEach((fn) => {
+                        try { fn(telemetry) } catch (e) { console.error('[WS] device listener error:', e) }
+                    })
+                    emitStream('TELEMETRY', telemetry)
                 })
 
                 // Alerts
@@ -42,6 +60,7 @@ export default function useWebsocket() {
                 // Zone events
                 const s3 = subscribe('/topic/zones', (zoneEvent) => {
                     updateZone(zoneEvent)
+                    emitStream('ZONE_EVENT', zoneEvent)
                 })
 
                 // Camera sensor data
@@ -52,6 +71,7 @@ export default function useWebsocket() {
                 // Generic sensor data
                 const s5 = subscribe('/topic/sensors', (reading) => {
                     updateGenericSensor(reading)
+                    emitStream('GENERIC_SENSOR', reading)
                 })
 
                 subscriptionsRef.current = [s1, s2, s3, s4, s5].filter(Boolean)
@@ -69,10 +89,16 @@ export default function useWebsocket() {
 
     /**
      * Subscribe to a specific device's telemetry stream.
-     * Used by MinerDetailPanel.
      * Returns an unsubscribe function.
+     * A callback is REQUIRED — registering without one previously planted
+     * `undefined` in the listener Set, and the next telemetry push threw a
+     * TypeError that silently killed all later listeners for that device.
      */
     function subscribeToDevice(deviceId, callback) {
+        if (typeof callback !== 'function') {
+            console.warn('[WS] subscribeToDevice called without a callback — ignored')
+            return () => {}
+        }
         if (!deviceListenersRef.current[deviceId]) {
             deviceListenersRef.current[deviceId] = new Set()
         }
@@ -82,5 +108,16 @@ export default function useWebsocket() {
         }
     }
 
-    return { subscribeToDevice }
+    /**
+     * Subscribe to ALL streamed message types (telemetry, zone events,
+     * generic sensors). Callback receives { type, payload, receivedAt }.
+     * Returns an unsubscribe function.
+     */
+    function subscribeToStream(callback) {
+        if (typeof callback !== 'function') return () => {}
+        streamListenersRef.current.add(callback)
+        return () => { streamListenersRef.current.delete(callback) }
+    }
+
+    return { subscribeToDevice, subscribeToStream }
 }

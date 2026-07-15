@@ -201,7 +201,11 @@ function EnvChip({ label, value, warn }) {
 export default function MineMap({ subscribeToDevice }) {
     const navigate = useNavigate()
     const devices            = useDeviceStore((s) => s.devices)
-    const getDeviceIdsInZone = useZoneStore((s) => s.getDeviceIdsInZone)
+    const latestZoneByDevice = useZoneStore((s) => s.latestZoneByDevice)
+    const getDeviceIdsInZone = (zone) =>
+        Object.values(latestZoneByDevice)
+            .filter((ze) => ze.zone === zone)
+            .map((ze) => ze.deviceId)
     const hasCritical        = useAlertStore((s) => s.hasCriticalForDevice)
     const alerts             = useAlertStore((s) => s.alerts)
 

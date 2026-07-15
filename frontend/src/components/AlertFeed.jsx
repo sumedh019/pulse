@@ -121,6 +121,7 @@ const styles = {
     list: {
         overflowY: 'auto',
         flex: 1,
+        minHeight: 0,
         display: 'flex',
         flexDirection: 'column',
     },

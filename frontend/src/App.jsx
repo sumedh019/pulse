@@ -9,7 +9,7 @@ import DataLogsPage from './pages/DataLogsPage.jsx'
 import useWebSocket from './hooks/useWebSocket.jsx'
 
 export default function App() {
-    const { subscribeToDevice } = useWebSocket()
+    const { subscribeToDevice, subscribeToStream } = useWebSocket()
 
     return (
         <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
@@ -21,7 +21,7 @@ export default function App() {
                     <Route path="/alerts"  element={<AlertsPage />} />
                     <Route path="/devices" element={<DevicesPage subscribeToDevice={subscribeToDevice} />} />
                     <Route path="/cameras" element={<CameraViewPage />} />
-                    <Route path="/logs"    element={<DataLogsPage />} />
+                    <Route path="/logs"    element={<DataLogsPage subscribeToStream={subscribeToStream} />} />
                 </Routes>
             </main>
         </div>

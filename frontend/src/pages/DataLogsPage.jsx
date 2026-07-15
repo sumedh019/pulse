@@ -1,26 +1,68 @@
-import { useEffect, useState } from 'react'
-import { Download, ChevronRight, AlertTriangle } from 'lucide-react'
-import { getAllDevices, getLatestTelemetry, getTelemetryHistory } from '../services/api'
+import { useEffect, useRef, useState } from 'react'
+import { Download, ChevronRight, AlertTriangle, Trash2 } from 'lucide-react'
+import { getAllDevices, getTelemetryHistory } from '../services/api'
 import useGenericSensorStore from '../store/genericSensorStore'
+import useLogStore from '../store/logStore'
 import GenericSensorPanel from '../components/GenericSensorPanel'
 
+const MAX_ROWS = 500
+
 // ── helpers ──────────────────────────────────────────────
-function hrColor(v)   { if (!v) return '#94a3b8'; if (v < 40 || v > 120) return '#ef4444'; return '#94a3b8' }
-function spo2Color(v) { if (!v) return '#94a3b8'; if (v < 90) return '#f97316'; return '#94a3b8' }
-function tempColor(v) { if (!v) return '#94a3b8'; if (v > 39.5) return '#f97316'; return '#94a3b8' }
+function hrColor(v)   { if (v == null) return '#94a3b8'; if (v < 40 || v > 120) return '#ef4444'; return '#94a3b8' }
+function spo2Color(v) { if (v == null) return '#94a3b8'; if (v < 90) return '#f97316'; return '#94a3b8' }
+function tempColor(v) { if (v == null) return '#94a3b8'; if (v > 39.5) return '#f97316'; return '#94a3b8' }
 
 function toISODate(ts) {
     return new Date(ts).toISOString().slice(0, 10)
 }
 
+function localDayRange(fromDateStr, toDateStr) {
+    const [fy, fm, fd] = fromDateStr.split('-').map(Number)
+    const [ty, tm, td] = toDateStr.split('-').map(Number)
+    return {
+        fromISO: new Date(fy, fm - 1, fd, 0, 0, 0).toISOString(),
+        toISO:   new Date(ty, tm - 1, td, 23, 59, 59, 999).toISOString(),
+    }
+}
+
+const TYPE_STYLES = {
+    TELEMETRY:      { color: '#00d4aa', label: 'TELEMETRY' },
+    ZONE_EVENT:     { color: '#6366f1', label: 'ZONE' },
+    GENERIC_SENSOR: { color: '#f97316', label: 'SENSOR' },
+}
+
+function rowZone(row) {
+    return row.type === 'TELEMETRY' ? (row.place ?? '—') : (row.zone ?? '—')
+}
+
+function rowExtra(row) {
+    if (row.type === 'ZONE_EVENT') {
+        const parts = []
+        if (row.rssi != null) parts.push(`rssi ${row.rssi}`)
+        if (row.status)       parts.push(row.status)
+        return parts.length ? parts.join(' · ') : '—'
+    }
+    if (row.type === 'GENERIC_SENSOR') {
+        const entries = Object.entries(row.readings ?? {})
+        if (entries.length === 0) return '—'
+        return entries
+            .map(([k, v]) => `${k}: ${typeof v === 'number' ? v.toFixed(1).replace(/\.0$/, '') : v}`)
+            .join('  ')
+    }
+    return row.wifiRssi != null ? `rssi ${row.wifiRssi}` : '—'
+}
+
 function exportCSV(rows) {
-    const headers = ['deviceId','heartRate','spo2','temperature','hrv','steps','stress','fallAlert','place','timestamp']
+    const keySet = new Set()
+    rows.forEach((r) => Object.keys(r).forEach((k) => { if (k !== '_key') keySet.add(k) }))
+    const headers = [...keySet]
     const lines = [
         headers.join(','),
-        ...rows.map((t) => headers.map((h) => {
-            const v = t[h]
+        ...rows.map((r) => headers.map((h) => {
+            const v = r[h]
             if (v == null) return ''
-            if (typeof v === 'string' && v.includes(',')) return `"${v}"`
+            if (typeof v === 'object') return `"${JSON.stringify(v).replace(/"/g, '""')}"`
+            if (typeof v === 'string' && (v.includes(',') || v.includes('"'))) return `"${v.replace(/"/g, '""')}"`
             return v
         }).join(','))
     ]
@@ -28,56 +70,56 @@ function exportCSV(rows) {
     const url  = URL.createObjectURL(blob)
     const a    = document.createElement('a')
     a.href     = url
-    a.download = `pulse_telemetry_${Date.now()}.csv`
+    a.download = `pulse_datalogs_${Date.now()}.csv`
     a.click()
     URL.revokeObjectURL(url)
 }
 
 // ── main component ───────────────────────────────────────
-export default function DataLogsPage() {
-    const [activeTab, setActiveTab]     = useState('telemetry')
-    const [allRows, setAllRows]         = useState([])
-    const [devices, setDevices]         = useState([])
-    const [loading, setLoading]         = useState(true)
-    const [openPanel, setOpenPanel]     = useState(null)
+export default function DataLogsPage({ subscribeToStream }) {
+    const [activeTab, setActiveTab]       = useState('telemetry')
+    const [rangeRows, setRangeRows]       = useState([])
+    const [devices, setDevices]           = useState([])
+    const [loading, setLoading]           = useState(false)
+    const [openPanel, setOpenPanel]       = useState(null)
 
-    const [fromDate, setFromDate]       = useState('')
-    const [toDate, setToDate]           = useState('')
+    const [fromDate, setFromDate]         = useState('')
+    const [toDate, setToDate]             = useState('')
     const [deviceFilter, setDeviceFilter] = useState('all')
-    const [rangeMode, setRangeMode]     = useState(false)
+    const [rangeMode, setRangeMode]       = useState(false)
 
-    const fetchLatest    = useGenericSensorStore((s) => s.fetchLatest)
-    const getAllLatest    = useGenericSensorStore((s) => s.getAllLatest)
-    const genericRows    = getAllLatest()
+    // Persistent live rows — survive page navigation
+    const liveRows  = useLogStore((s) => s.liveRows)
+    const addRow    = useLogStore((s) => s.addRow)
+    const clearRows = useLogStore((s) => s.clearRows)
+
+    const seqRef = useRef(useLogStore.getState().liveRows.length)
+
+    const fetchLatest = useGenericSensorStore((s) => s.fetchLatest)
+    const getAllLatest = useGenericSensorStore((s) => s.getAllLatest)
+    const genericRows = getAllLatest()
 
     useEffect(() => {
-        async function loadLatest() {
-            setLoading(true)
-            try {
-                const { data: devList } = await getAllDevices()
-                setDevices(devList)
-                const results = await Promise.all(
-                    devList.map((d) =>
-                        getLatestTelemetry(d.deviceId).then((r) => r.data).catch(() => null)
-                    )
-                )
-                setAllRows(results.filter(Boolean))
-                setRangeMode(false)
-            } catch (e) {
-                console.error('DataLogsPage load error:', e)
-            }
-            setLoading(false)
-        }
-        loadLatest()
+        getAllDevices()
+            .then(({ data }) => setDevices(data))
+            .catch((e) => console.error('DataLogsPage device load error:', e))
         fetchLatest()
     }, [])
+
+    // Subscribe to live stream — addRow goes to the store, not local state
+    useEffect(() => {
+        if (!subscribeToStream) return
+        const unsub = subscribeToStream((event) => {
+            addRow(event, ++seqRef.current)
+        })
+        return unsub
+    }, [subscribeToStream])
 
     async function applyRange() {
         if (!fromDate || !toDate) return
         setLoading(true)
         try {
-            const fromISO = new Date(fromDate).toISOString()
-            const toISO   = new Date(toDate + 'T23:59:59Z').toISOString()
+            const { fromISO, toISO } = localDayRange(fromDate, toDate)
             const targets = deviceFilter === 'all' ? devices : devices.filter((d) => d.deviceId === deviceFilter)
             const results = await Promise.all(
                 targets.map((d) =>
@@ -86,7 +128,9 @@ export default function DataLogsPage() {
                         .catch(() => [])
                 )
             )
-            setAllRows(results.flat())
+            const rows = results.flat().map((t) => ({ ...t, _key: ++seqRef.current, type: 'TELEMETRY' }))
+            rows.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
+            setRangeRows(rows)
             setRangeMode(true)
         } catch (e) {
             console.error('Range fetch error:', e)
@@ -97,22 +141,14 @@ export default function DataLogsPage() {
     function clearRange() {
         setFromDate('')
         setToDate('')
-        setDeviceFilter('all')
+        setRangeRows([])
         setRangeMode(false)
-        setLoading(true)
-        Promise.all(
-            devices.map((d) =>
-                getLatestTelemetry(d.deviceId).then((r) => r.data).catch(() => null)
-            )
-        ).then((results) => {
-            setAllRows(results.filter(Boolean))
-            setLoading(false)
-        })
     }
 
+    const sourceRows  = rangeMode ? rangeRows : liveRows
     const visibleRows = deviceFilter === 'all'
-        ? allRows
-        : allRows.filter((r) => r.deviceId === deviceFilter)
+        ? sourceRows
+        : sourceRows.filter((r) => r.deviceId === deviceFilter)
 
     return (
         <div style={styles.page}>
@@ -120,18 +156,17 @@ export default function DataLogsPage() {
                 <span style={styles.title}>Data Logs</span>
                 <span style={styles.sub}>
                     {rangeMode
-                        ? `${visibleRows.length} records in selected range`
-                        : 'Latest snapshot per device'}
+                        ? `${visibleRows.length} historical records in selected range (telemetry)`
+                        : `Live stream — newest first · ${visibleRows.length} rows${deviceFilter !== 'all' ? ` · ${deviceFilter}` : ''}`}
                 </span>
             </div>
 
-            {/* Tab bar */}
             <div style={styles.tabBar}>
                 <button
                     style={{ ...styles.tab, ...(activeTab === 'telemetry' ? styles.tabActive : {}) }}
                     onClick={() => setActiveTab('telemetry')}
                 >
-                    Wearable Telemetry
+                    Live Stream
                 </button>
                 <button
                     style={{ ...styles.tab, ...(activeTab === 'sensors' ? styles.tabActive : {}) }}
@@ -144,10 +179,8 @@ export default function DataLogsPage() {
                 </button>
             </div>
 
-            {/* ── Telemetry tab ── */}
             {activeTab === 'telemetry' && (
                 <>
-                    {/* Filter bar */}
                     <div style={styles.filterBar}>
                         <div style={styles.filterGroup}>
                             <label style={styles.filterLabel}>FROM</label>
@@ -195,6 +228,15 @@ export default function DataLogsPage() {
                             </button>
                             {rangeMode && (
                                 <button onClick={clearRange} style={{ ...styles.btn, ...styles.btnGhost }}>
+                                    Back to Live
+                                </button>
+                            )}
+                            {!rangeMode && liveRows.length > 0 && (
+                                <button
+                                    onClick={clearRows}
+                                    style={{ ...styles.btn, ...styles.btnGhost, display: 'flex', alignItems: 'center', gap: '6px' }}
+                                >
+                                    <Trash2 size={12} strokeWidth={2.2} />
                                     Clear
                                 </button>
                             )}
@@ -213,45 +255,72 @@ export default function DataLogsPage() {
                         </div>
                     </div>
 
-                    {/* Table */}
                     <div style={styles.wrapper}>
                         <div style={styles.tableHeader}>
-                            {['Device', 'HR (bpm)', 'SpO₂ (%)', 'Temp (°C)', 'HRV (ms)', 'Steps', 'Stress', 'Fall', 'Zone', 'Timestamp'].map((h) => (
+                            {['Time', 'Type', 'Device', 'Zone', 'HR (bpm)', 'SpO₂ (%)', 'Temp (°C)', 'HRV (ms)', 'Steps', 'Stress', 'Fall', 'Info'].map((h) => (
                                 <span key={h} style={styles.th}>{h}</span>
                             ))}
                         </div>
-                        {loading && <div style={styles.empty}>Loading...</div>}
-                        {!loading && visibleRows.length === 0 && (
-                            <div style={styles.empty}>No telemetry data available</div>
-                        )}
-                        {!loading && visibleRows.map((t, i) => (
-                            <div key={t.id ?? `${t.deviceId}-${i}`} style={{
-                                ...styles.row,
-                                background: i % 2 === 0 ? '#0d1117' : '#080c12',
-                            }}>
-                                <span style={{ ...styles.td, ...styles.mono, color: '#cbd5e1' }}>{t.deviceId}</span>
-                                <span style={{ ...styles.td, color: hrColor(t.heartRate) }}>{t.heartRate?.toFixed(1) ?? '—'}</span>
-                                <span style={{ ...styles.td, color: spo2Color(t.spo2) }}>{t.spo2?.toFixed(1) ?? '—'}</span>
-                                <span style={{ ...styles.td, color: tempColor(t.temperature) }}>{t.temperature?.toFixed(1) ?? '—'}</span>
-                                <span style={{ ...styles.td, ...styles.mono }}>{t.hrv?.toFixed(0) ?? '—'}</span>
-                                <span style={{ ...styles.td, ...styles.mono }}>{t.steps ?? '—'}</span>
-                                <span style={{ ...styles.td, ...styles.mono }}>{t.stress ?? '—'}</span>
-                                <span style={{ ...styles.td, color: t.fallAlert ? '#ef4444' : '#334155', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                                    {t.fallAlert
-                                        ? <><AlertTriangle size={11} strokeWidth={2.2} /> YES</>
-                                        : 'NO'}
-                                </span>
-                                <span style={{ ...styles.td, ...styles.mono, color: '#64748b' }}>{t.place ?? '—'}</span>
-                                <span style={{ ...styles.td, ...styles.mono, color: '#334155', fontSize: '10px' }}>
-                                    {t.timestamp ? new Date(t.timestamp).toLocaleTimeString() : '—'}
-                                </span>
-                            </div>
-                        ))}
+                        <div style={styles.tableBody}>
+                            {loading && <div style={styles.empty}>Loading...</div>}
+                            {!loading && visibleRows.length === 0 && (
+                                <div style={styles.empty}>
+                                    {rangeMode
+                                        ? 'No records in selected range'
+                                        : 'Waiting for live data — rows appear as messages arrive'}
+                                </div>
+                            )}
+                            {!loading && visibleRows.map((r, i) => {
+                                const typeStyle = TYPE_STYLES[r.type] ?? { color: '#64748b', label: r.type }
+                                const isTelemetry = r.type === 'TELEMETRY'
+                                return (
+                                    <div key={r._key} style={{
+                                        ...styles.row,
+                                        background: i % 2 === 0 ? '#0d1117' : '#080c12',
+                                    }}>
+                                        <span style={{ ...styles.td, ...styles.mono, color: '#334155', fontSize: '10px' }}>
+                                            {r.timestamp
+                                                ? new Date(r.timestamp).toLocaleTimeString()
+                                                : r.receivedAt
+                                                    ? new Date(r.receivedAt).toLocaleTimeString()
+                                                    : '—'}
+                                        </span>
+                                        <span style={styles.td}>
+                                            <span style={{
+                                                ...styles.typePill,
+                                                color: typeStyle.color,
+                                                background: `${typeStyle.color}18`,
+                                                border: `1px solid ${typeStyle.color}40`,
+                                            }}>
+                                                {typeStyle.label}
+                                            </span>
+                                        </span>
+                                        <span style={{ ...styles.td, ...styles.mono, color: '#cbd5e1' }}>{r.deviceId ?? '—'}</span>
+                                        <span style={{ ...styles.td, ...styles.mono, color: '#64748b' }}>{rowZone(r)}</span>
+                                        <span style={{ ...styles.td, color: hrColor(r.heartRate) }}>{isTelemetry ? (r.heartRate?.toFixed(1) ?? '—') : '—'}</span>
+                                        <span style={{ ...styles.td, color: spo2Color(r.spo2) }}>{isTelemetry ? (r.spo2?.toFixed(1) ?? '—') : '—'}</span>
+                                        <span style={{ ...styles.td, color: tempColor(r.temperature) }}>{isTelemetry ? (r.temperature?.toFixed(1) ?? '—') : '—'}</span>
+                                        <span style={{ ...styles.td, ...styles.mono }}>{isTelemetry ? (r.hrv?.toFixed(0) ?? '—') : '—'}</span>
+                                        <span style={{ ...styles.td, ...styles.mono }}>{isTelemetry ? (r.steps ?? '—') : '—'}</span>
+                                        <span style={{ ...styles.td, ...styles.mono }}>{isTelemetry ? (r.stress ?? '—') : '—'}</span>
+                                        <span style={{ ...styles.td, color: r.fallAlert ? '#ef4444' : '#334155', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                            {!isTelemetry
+                                                ? '—'
+                                                : r.fallAlert
+                                                    ? <><AlertTriangle size={11} strokeWidth={2.2} /> YES</>
+                                                    : 'NO'}
+                                        </span>
+                                        <span style={{ ...styles.td, ...styles.mono, color: '#475569', fontSize: '10.5px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                            {rowExtra(r)}
+                                        </span>
+                                    </div>
+                                )
+                            })}
+                        </div>
                     </div>
                 </>
             )}
 
-            {/* ── Generic sensors tab ── */}
             {activeTab === 'sensors' && (
                 <div style={styles.wrapper}>
                     {genericRows.length === 0 ? (
@@ -317,7 +386,9 @@ function GenericSensorRow({ reading, onClick }) {
     )
 }
 
-// ── Styles ───────────────────────────────────────────────
+// ── Styles ───────────────────────────────────────────────────────────────────
+const GRID = '1fr 1.1fr 1.4fr 1fr repeat(7, 0.85fr) 1.8fr'
+
 const styles = {
     page:    { display: 'flex', flexDirection: 'column', gap: '14px' },
     header:  { display: 'flex', flexDirection: 'column', gap: '3px' },
@@ -359,11 +430,7 @@ const styles = {
         borderRadius: '8px',
         flexWrap: 'wrap',
     },
-    filterGroup: {
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '5px',
-    },
+    filterGroup:  { display: 'flex', flexDirection: 'column', gap: '5px' },
     filterLabel: {
         fontSize: '10px',
         fontWeight: 600,
@@ -410,11 +477,7 @@ const styles = {
         cursor: 'pointer',
         transition: 'opacity 0.15s',
     },
-    exportBtn: {
-        display: 'flex',
-        alignItems: 'center',
-        gap: '6px',
-    },
+    exportBtn:   { display: 'flex', alignItems: 'center', gap: '6px' },
     btnPrimary:  { background: '#00d4aa22', color: '#00d4aa', border: '1px solid #00d4aa44' },
     btnGhost:    { background: '#1a203544', color: '#475569', border: '1px solid #1a2035' },
     btnExport:   { background: '#6366f122', color: '#6366f1', border: '1px solid #6366f144' },
@@ -425,18 +488,27 @@ const styles = {
         borderRadius: '6px',
         overflow: 'hidden',
     },
+    tableBody:   { maxHeight: '560px', overflowY: 'auto' },
     tableHeader: {
         display: 'grid',
-        gridTemplateColumns: '1.5fr repeat(9, 1fr)',
+        gridTemplateColumns: GRID,
         padding: '8px 16px',
         borderBottom: '1px solid #1e2530',
         background: '#080c12',
     },
     th:   { fontSize: '10px', fontWeight: 600, color: '#334155', letterSpacing: '0.07em', textTransform: 'uppercase', fontFamily: 'monospace' },
-    row:  { display: 'grid', gridTemplateColumns: '1.5fr repeat(9, 1fr)', padding: '8px 16px', borderBottom: '1px solid #0d1520', alignItems: 'center' },
+    row:  { display: 'grid', gridTemplateColumns: GRID, padding: '7px 16px', borderBottom: '1px solid #0d1520', alignItems: 'center' },
     td:   { fontSize: '12px', color: '#94a3b8', fontVariantNumeric: 'tabular-nums' },
     mono: { fontFamily: 'monospace' },
-    empty: { padding: '24px', textAlign: 'center', fontSize: '12px', color: '#334155', fontFamily: 'monospace' },
+    typePill: {
+        fontSize: '9px',
+        fontWeight: 700,
+        letterSpacing: '0.06em',
+        borderRadius: '20px',
+        padding: '2px 8px',
+        fontFamily: 'monospace',
+    },
+    empty:  { padding: '24px', textAlign: 'center', fontSize: '12px', color: '#334155', fontFamily: 'monospace' },
     gsHint: { padding: '8px 16px', fontSize: '10px', color: '#334155', fontFamily: 'monospace', borderBottom: '1px solid #0d1520', background: '#080c12' },
 }
 
@@ -450,7 +522,7 @@ const gsStyles = {
         cursor: 'pointer',
         transition: 'background 0.15s',
     },
-    meta: { display: 'flex', flexDirection: 'column', gap: '3px', minWidth: '140px' },
+    meta:     { display: 'flex', flexDirection: 'column', gap: '3px', minWidth: '140px' },
     deviceId: { fontSize: '12px', fontWeight: 700, color: '#cbd5e1', fontFamily: 'monospace' },
     type:     { fontSize: '10px', fontWeight: 600, color: '#00d4aa', fontFamily: 'monospace', letterSpacing: '0.08em' },
     zone:     { fontSize: '10px', color: '#475569', fontFamily: 'monospace' },
@@ -467,8 +539,8 @@ const gsStyles = {
         borderRadius: '4px',
         minWidth: '80px',
     },
-    chipLabel: { fontSize: '9px', fontWeight: 600, color: '#475569', letterSpacing: '0.08em', fontFamily: 'monospace' },
-    chipValue: { fontSize: '14px', fontWeight: 700, color: '#94a3b8', fontFamily: 'monospace', fontVariantNumeric: 'tabular-nums' },
+    chipLabel:  { fontSize: '9px', fontWeight: 600, color: '#475569', letterSpacing: '0.08em', fontFamily: 'monospace' },
+    chipValue:  { fontSize: '14px', fontWeight: 700, color: '#94a3b8', fontFamily: 'monospace', fontVariantNumeric: 'tabular-nums' },
     noReadings: { fontSize: '11px', color: '#334155', fontFamily: 'monospace' },
-    arrow: { color: '#334155', paddingLeft: '8px', display: 'flex', alignItems: 'center' },
+    arrow:      { color: '#334155', paddingLeft: '8px', display: 'flex', alignItems: 'center' },
 }

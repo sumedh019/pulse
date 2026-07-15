@@ -17,7 +17,7 @@ public class ZoneController {
 
     @GetMapping
     public List<ZoneEvent> getAllZoneEvents() {
-        return zoneEventRepository.findAll();
+        return zoneEventRepository.findAllByOrderByTimestampDesc();
     }
 
     @GetMapping("/{zone}/devices")

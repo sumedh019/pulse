@@ -29,7 +29,13 @@ export default function Overview({ subscribeToDevice }) {
                     <MineMap subscribeToDevice={subscribeToDevice} />
                 </div>
                 <div style={styles.alertArea}>
-                    <AlertFeed />
+                    {/* Absolutely positioned so the feed's content never
+                        contributes to grid row height — it fills exactly the
+                        height of the map + device registry column and scrolls
+                        internally beyond that. */}
+                    <div style={styles.alertAreaInner}>
+                        <AlertFeed />
+                    </div>
                 </div>
                 <div style={styles.deviceArea}>
                     <DeviceRegistry />
@@ -68,6 +74,7 @@ const styles = {
         gap: '10px',
     },
     mapArea:    { gridColumn: '1', gridRow: '1' },
-    alertArea:  { gridColumn: '2', gridRow: '1 / 3' },
+    alertArea:  { gridColumn: '2', gridRow: '1 / 3', position: 'relative' },
+    alertAreaInner: { position: 'absolute', inset: 0 },
     deviceArea: { gridColumn: '1', gridRow: '2' },
 }

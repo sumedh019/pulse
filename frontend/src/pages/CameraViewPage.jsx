@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import useCameraStore from '../store/cameraStore'
 import useLayoutStore from '../store/layoutStore'
 import {
@@ -81,37 +81,88 @@ function SensorBox({ cameraId }) {
     )
 }
 
+const WHEP_RETRY_MS = 3000
+
+// WHEP player with a retry loop:
+//  - if the stream doesn't exist yet in MediaMTX (relay/adapter started after
+//    page load), the WHEP POST fails → tear down and retry every 3s
+//  - if the connection drops mid-view (adapter killed, network blip),
+//    onconnectionstatechange fires → same teardown + retry path
+//  - cleanup on unmount / camera switch / relay stop
 function VideoPlayer({ camera, isActive }) {
-    const whepUrl = `http://localhost:8889/${camera.id}/whep`
+    const videoRef = useRef(null)
+
+    useEffect(() => {
+        if (!isActive) return
+
+        let pc = null
+        let retryTimer = null
+        let stopped = false
+        const whepUrl = `http://localhost:8889/${camera.id}/whep`
+
+        function teardown() {
+            if (retryTimer) { clearTimeout(retryTimer); retryTimer = null }
+            if (pc) {
+                try { pc.close() } catch { /* already closed */ }
+                pc = null
+            }
+            if (videoRef.current) videoRef.current.srcObject = null
+        }
+
+        function scheduleRetry(reason) {
+            if (stopped) return
+            console.warn(`[WHEP] ${camera.id}: ${reason} — retrying in ${WHEP_RETRY_MS / 1000}s`)
+            teardown()
+            retryTimer = setTimeout(connect, WHEP_RETRY_MS)
+        }
+
+        async function connect() {
+            if (stopped) return
+            pc = new RTCPeerConnection()
+            pc.addTransceiver('video', { direction: 'recvonly' })
+            pc.ontrack = (e) => {
+                if (videoRef.current) videoRef.current.srcObject = e.streams[0]
+            }
+            pc.onconnectionstatechange = () => {
+                if (stopped || !pc) return
+                if (pc.connectionState === 'failed' || pc.connectionState === 'disconnected') {
+                    scheduleRetry(`connection ${pc.connectionState}`)
+                }
+            }
+            try {
+                const offer = await pc.createOffer()
+                await pc.setLocalDescription(offer)
+                const res = await fetch(whepUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/sdp' },
+                    body: pc.localDescription.sdp,
+                })
+                if (!res.ok) throw new Error(`WHEP responded ${res.status}`)
+                const sdp = await res.text()
+                if (stopped) return
+                await pc.setRemoteDescription({ type: 'answer', sdp })
+            } catch (err) {
+                scheduleRetry(err.message)
+            }
+        }
+
+        connect()
+        return () => {
+            stopped = true
+            teardown()
+        }
+    }, [camera.id, isActive])
 
     return (
         <div style={videoStyles.wrapper}>
             {isActive ? (
                 <video
                     key={camera.id}
+                    ref={videoRef}
                     autoPlay
                     muted
                     playsInline
                     style={{ width: '100%', height: '100%', objectFit: 'contain', background: '#000' }}
-                    ref={(el) => {
-                        if (!el) return
-                        if (el._whepCameraId === camera.id) return
-                        el._whepCameraId = camera.id
-                        const pc = new RTCPeerConnection()
-                        pc.addTransceiver('video', { direction: 'recvonly' })
-                        pc.createOffer()
-                            .then(offer => pc.setLocalDescription(offer))
-                            .then(() => fetch(whepUrl, {
-                                method: 'POST',
-                                headers: { 'Content-Type': 'application/sdp' },
-                                body: pc.localDescription.sdp,
-                            }))
-                            .then(r => r.text())
-                            .then(sdp => pc.setRemoteDescription({ type: 'answer', sdp }))
-                            .catch(err => console.error('[WHEP] error:', err))
-                        pc.ontrack = (e) => { el.srcObject = e.streams[0] }
-                        el._pc = pc
-                    }}
                 />
             ) : (
                 <div style={videoStyles.offline}>
