@@ -1,38 +1,41 @@
 package com.sarvaksh.pulse.config;
 
-import org.eclipse.paho.client.mqttv3.*;
+import org.eclipse.paho.client.mqttv3.MqttClient;
+import org.eclipse.paho.client.mqttv3.MqttConnectOptions;
+import org.eclipse.paho.client.mqttv3.MqttException;
 import org.eclipse.paho.client.mqttv3.persist.MemoryPersistence;
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
+@EnableConfigurationProperties(MqttProperties.class)
 public class MqttConfig {
 
-    @Value("${mqtt.broker.url}")
-    private String brokerUrl;
+    private final MqttProperties properties;
 
-    @Value("${mqtt.broker.client-id}")
-    private String clientId;
-
-    @Value("${mqtt.broker.username}")
-    private String username;
-
-    @Value("${mqtt.broker.password}")
-    private String password;
+    public MqttConfig(MqttProperties properties) {
+        this.properties = properties;
+    }
 
     @Bean
     public MqttClient mqttClient() throws MqttException {
-        MqttClient client = new MqttClient(brokerUrl, clientId, new MemoryPersistence());
+        MqttProperties.Broker broker = properties.broker();
+
+        MqttClient client = new MqttClient(
+                broker.url(),
+                broker.clientId(),
+                new MemoryPersistence()
+        );
 
         MqttConnectOptions options = new MqttConnectOptions();
         options.setCleanSession(true);
         options.setAutomaticReconnect(true);
         options.setConnectionTimeout(10);
 
-        if (!username.isEmpty()) {
-            options.setUserName(username);
-            options.setPassword(password.toCharArray());
+        if (broker.username() != null && !broker.username().isEmpty()) {
+            options.setUserName(broker.username());
+            options.setPassword(broker.password().toCharArray());
         }
 
         client.connect(options);

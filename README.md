@@ -16,7 +16,7 @@ Download the following prerequisites:
 Installation of the project:
 1. Clone the repository:
    ```bash
-   git clone https://github.com/sarvaksh/pulse.git
+   git clone github.com/sumedh019/pulse
    cd pulse
    ```
 2. Install frontend dependencies:
@@ -91,7 +91,9 @@ Installation of the project:
     username: ""
     password: ""
     topics:
-    wearable: "wearables/#"
+    wearable:
+        - "wearables/#"
+        - #add topics as needed
 
     pulse:
     data:
@@ -122,6 +124,21 @@ Installation of the project:
      └─► ffmpeg (spawned by PULSE backend)
      └─► RTSP publish to MediaMTX at rtsp://localhost:8554/{cameraId}
      └─► WebRTC WHEP served to browser at http://localhost:8889/{cameraId}/whep
+
+   - Adding a new camera:
+     1. Go to Mine Map → Edit Layout
+     2. Click Add Camera and enter: the UDP port the camera pushes to (e.g. 6767) and save.
+     3. Go to the Cameras page, select the camera, click Start Relay.
+    
+    - Start order
+      1. Start MediaMTX.
+      2. Start PULSE backend.
+      3. Start the camera (push to UDP port).
+      4. Start relay from Cameras page.
+ 
+    - Recording:
+      1. Click Start Recording on the camera page to start recording the stream to disk.
+      2. Click Stop Recording to stop recording. The file will be saved in the configured output directory.
 
 7. MQTT Payload Reference
     -PULSE subscribes to topic wearables/#. Message type is auto-detected by field presence.

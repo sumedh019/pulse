@@ -1,12 +1,14 @@
 package com.sarvaksh.pulse.mqtt;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.sarvaksh.pulse.config.MqttProperties;
 import com.sarvaksh.pulse.service.IngestionService;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.eclipse.paho.client.mqttv3.*;
-import org.springframework.beans.factory.annotation.Value;
+import org.eclipse.paho.client.mqttv3.MqttClient;
+import org.eclipse.paho.client.mqttv3.MqttException;
+import org.eclipse.paho.client.mqttv3.MqttMessage;
 import org.springframework.stereotype.Component;
 
 @Slf4j
@@ -17,14 +19,22 @@ public class MqttListener {
     private final MqttClient mqttClient;
     private final MessageParser messageParser;
     private final IngestionService ingestionService;
-
-    @Value("${mqtt.topics.wearable}")
-    private String wearableTopic;
+    private final MqttProperties mqttProperties;
 
     @PostConstruct
     public void subscribe() throws MqttException {
-        mqttClient.subscribe(wearableTopic, 1, this::handleMessage);
-        log.info("Subscribed to MQTT topic: {}", wearableTopic);
+        var topics = mqttProperties.topics();
+
+        if (topics == null || topics.isEmpty()) {
+            throw new IllegalStateException(
+                    "No MQTT topics configured — mqtt.topics in application.yml must contain at least one topic");
+        }
+
+        for (String topic : topics) {
+            mqttClient.subscribe(topic, 1, this::handleMessage);
+            log.info("Subscribed to MQTT topic: {}", topic);
+        }
+        log.info("MQTT subscriptions active: {} topic(s)", topics.size());
     }
 
     private void handleMessage(String topic, MqttMessage message) {

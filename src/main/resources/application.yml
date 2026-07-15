@@ -16,7 +16,7 @@ mqtt:
     username: ""
     password: ""
   topics:
-    wearable: "wearables/#"
+    - "wearables/#"
 
 logging:
   level:
