@@ -83,7 +83,7 @@ Installation of the project:
 
     server:
     port: 8080
-
+   
     mqtt:
     broker:
     url: tcp://localhost:1883
@@ -91,7 +91,6 @@ Installation of the project:
     username: ""
     password: ""
     topics:
-    wearable:
         - "wearables/#"
         - #add topics as needed
 
