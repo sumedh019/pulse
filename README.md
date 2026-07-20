@@ -2,21 +2,23 @@
 
 **Developed by:** Sarvaksh Communications Technologies  
 **Purpose:** Real-time monitoring of mining personnel safety via wearable sensors and IP cameras  
-**Stack:** Java + Spring Boot  · MongoDB · React 18 · MQTT · WebRTC
+**Stack:** Java 17 + Spring Boot · MongoDB · React 18 · MQTT · WebRTC
 
 Download the following prerequisites:
-- Java 17 or 21 : https://adoptium.net/
+- Java 17 : https://adoptium.net/
 - Maven 3.8 : https://maven.apache.org/download.cgi
 - Node.js 18 : https://nodejs.org/
 - MongoDB 6.0 : https://www.mongodb.com/try/download/community
 - MQTT broker (Mosquitto) : https://mosquitto.org/
-- MediaMTX : https://github.com/aler9/mediamtx
+- MediaMTX : https://github.com/bluenviron/mediamtx/releases
 - ffmpeg : https://ffmpeg.org/download.html
+
+`ffmpeg` must be on the system PATH — verify with `ffmpeg -version`.
 
 Installation of the project:
 1. Clone the repository:
    ```bash
-   git clone github.com/sumedh019/pulse
+   git clone https://github.com/sumedh019/pulse.git
    cd pulse
    ```
 2. Install frontend dependencies:
@@ -26,8 +28,8 @@ Installation of the project:
    cd ..
    ```
 3. Configure MediaMTX
-   - Download and install MediaMTX from the link above.
-   - Your folder should look like this:
+    - Download the full MediaMTX release archive from the link above and extract it.
+    - Your folder should look like this:
    ```
    MediaMTX/
     │
@@ -35,38 +37,39 @@ Installation of the project:
     ├── mediamtx.yml
     └── ...
     ```
+    - The default `mediamtx.yml` works as-is. RTSP runs on port 8554, WebRTC WHEP on port 8889.
 
 4. Running the application:
-    Terminal 1: MongoDB
+   Terminal 1: MongoDB
     ```bash
-    # Linux(Unbuntu)
+    # Linux (Ubuntu)
     mongod --dbpath /var/data/mongodb
 
     # Windows
     mongod --dbpath C:\data\db
     ```
-    Terminal 2: MQTT Broker(Mosquitto)
+   Terminal 2: MQTT Broker (Mosquitto)
     ```bash
-    # Linux(Ubuntu)
+    # Linux (Ubuntu)
     mosquitto
 
     # Windows
     mosquitto -v
     ```
-    Terminal 3: MediaMTX
+   Terminal 3: MediaMTX (run from the folder containing mediamtx.yml)
     ```bash
-    # Linux(Unbuntu)
+    # Linux (Ubuntu)
     ./mediamtx
 
     # Windows
     mediamtx.exe
     ```
-    Terminal 4: Backend
+   Terminal 4: Backend
     ```bash
     cd pulse
     mvn spring-boot:run
     ```
-    Terminal 5: Frontend
+   Terminal 5: Frontend
     ```bash
     cd pulse/frontend
     npm run dev
@@ -75,93 +78,155 @@ Installation of the project:
    http://localhost:3000
 
 5. Configuration:
-   - Update the `application.yml` file in the backend to configure MongoDB, MQTT broker, and MediaMTX settings as per your environment.
-    ```bash
+    - Update `application.yml` to configure MongoDB, MQTT broker, and MediaMTX settings as per your environment.
+    ```yaml
     spring:
-    mongodb:
-    uri: mongodb://localhost:27017/pulse_db
+      mongodb:
+        uri: mongodb://localhost:27017/pulse_db
 
     server:
-    port: 8080
-   
+      port: 8080
+
     mqtt:
-    broker:
-    url: tcp://localhost:1883
-    client-id: pulse-backend
-    username: ""
-    password: ""
-    topics:
+      broker:
+        url: tcp://localhost:1883
+        client-id: pulse-backend
+        username: ""
+        password: ""
+      topics:
         - "wearables/#"
-        - #add topics as needed
+        # add topics as needed, one per line, e.g.:
+        # - "mine/gas/#"
 
     pulse:
-    data:
-    retention-days: 30          # Alerts older than this are auto-deleted
-    cors:
-    allowed-origins: http://localhost:3000
-    mediamtx:
-    rtsp-url: rtsp://localhost:8554
-    recording:
-    output-dir: recordings      # Relative to working directory, or use absolute path        
+      data:
+        retention-days: 30          # Alerts older than this are auto-deleted
+      cors:
+        allowed-origins: http://localhost:3000
+      mediamtx:
+        rtsp-url: rtsp://localhost:8554
+      recording:
+        output-dir: recordings      # Relative to working directory, or use absolute path
     ```
-   Production overrides (application-prod.yml)
-    ```bash
-       pulse:
-       data:
-       retention-days: 90
-       cors:
-       allowed-origins: https://your-domain.com
-       recording:
-       output-dir: /var/pulse/recordings
-    ```
-   activate with: java -jar pulse-.jar --spring.profiles.active=prod
-   
-6. Camera Setup:
-   - IP Camera
-     └─► encodes H.264 as MPEG-TS
-     └─► pushes over UDP to server port (e.g. 6767)
-     └─► ffmpeg (spawned by PULSE backend)
-     └─► RTSP publish to MediaMTX at rtsp://localhost:8554/{cameraId}
-     └─► WebRTC WHEP served to browser at http://localhost:8889/{cameraId}/whep
+    - Adding or removing MQTT topics requires only editing the `mqtt.topics` list — no code changes. At least one topic must be configured. Avoid overlapping wildcard patterns (e.g. `mine/#` together with `mine/gas/#`) — messages may be delivered twice.
 
-   - Adding a new camera:
-     1. Go to Mine Map → Edit Layout
-     2. Click Add Camera and enter: the UDP port the camera pushes to (e.g. 6767) and save.
-     3. Go to the Cameras page, select the camera, click Start Relay.
-    
-    - Start order
-      1. Start MediaMTX.
-      2. Start PULSE backend.
-      3. Start the camera (push to UDP port).
-      4. Start relay from Cameras page.
- 
+   Production overrides (application-prod.yml)
+    ```yaml
+    pulse:
+      data:
+        retention-days: 90
+      cors:
+        allowed-origins: https://your-domain.com
+      recording:
+        output-dir: /var/pulse/recordings
+    ```
+   activate with: `java -jar pulse-0.0.1-SNAPSHOT.jar --spring.profiles.active=prod`
+
+6. Camera Setup:
+    - IP Camera
+      └─► encodes H.264 as MPEG-TS
+      └─► pushes over UDP to server port (e.g. 6767)
+      └─► ffmpeg (spawned by PULSE backend)
+      └─► RTSP publish to MediaMTX at rtsp://localhost:8554/{cameraId}
+      └─► WebRTC WHEP served to browser at http://localhost:8889/{cameraId}/whep
+
+    - Adding a new camera:
+        1. Go to Mine Map → Edit Layout
+        2. Click Add Camera and enter: the camera ID (e.g. `cam_zone_a`), the zone it belongs to, and the UDP port the camera pushes to (e.g. 6767). Save the layout.
+        3. Go to the Cameras page, select the camera, click Start Relay.
+
+    - Multiple cameras: each camera needs its own unique UDP port (e.g. Zone A = 6767, Zone B = 6768, ...). Repeat the steps above per camera — relays run independently.
+
+    - Start order (important — the relay must be listening before the camera pushes):
+        1. Start MediaMTX.
+        2. Start PULSE backend.
+        3. Click Start Relay on the Cameras page.
+        4. Start the camera (push to the UDP port).
+
     - Recording:
-      1. Click Start Recording on the camera page to start recording the stream to disk.
-      2. Click Stop Recording to stop recording. The file will be saved in the configured output directory.
+        1. With the relay active, click Record on the Cameras page (the button is only visible while the relay is running).
+        2. Click Stop Recording to finalize the file. It is saved in the configured `pulse.recording.output-dir` as `{cameraId}_{yyyyMMdd_HHmmss}.mp4`.
+
+   - Testing without a real camera (synthetic stream):
+```bash
+     ffmpeg -re -f lavfi -i "testsrc2=size=1280x720:rate=25" -c:v libx264 -preset ultrafast -tune zerolatency -pix_fmt yuv420p -an -f mpegts "udp://127.0.0.1:6767?pkt_size=1316"
+```
+     Start the relay first, then run this command with the camera's UDP port. A moving test pattern should appear on the Cameras page within a few seconds.
+
+- Troubleshooting:
+    - Stream not loading: confirm the start order above was followed, MediaMTX is running, and the backend log shows `[UDP] ffmpeg started`.
+    - Relay fails to start with a bind error (-10048 on Windows): an orphaned ffmpeg process is still holding the UDP port. Find and kill it:
+```powershell
+       netstat -ano -p UDP | findstr :6767
+       taskkill /PID <pid> /F
+```
+     - Recording file missing or unplayable: the relay must be active before recording starts; always use Stop Recording rather than killing the backend.
 
 7. MQTT Payload Reference
-    -PULSE subscribes to topic wearables/#. Message type is auto-detected by field presence.
-    - Wearable Sensor Data
-      ```json
-      {
-         "deviceId": "wearable-001",
-         "timestamp": 1690000000,
-         "heartRate": 75,
-         "temperature": 36.5,
-         "location": {
-            "latitude": 12.345678,
-            "longitude": 98.765432
-         },
-         "alert": false
-      }
-      ```
-    - Alert Message
-      ```json
-      {
-         "deviceId": "wearable-001",
-         "timestamp": 1690000000,
-         "alertType": "fall_detected",
-         "message": "Fall detected for device wearable-001"
-      }
-      ```
-      
+    - PULSE subscribes to the topics configured under `mqtt.topics`. Message type is auto-detected by field presence, in this order: `sensor_type` → generic sensor, `camera_id` → camera sensor, `peer_count` → network metric, `router_mac` → zone event, `heart_rate` → telemetry. The topic a message arrives on does not affect routing.
+
+    - Telemetry (wearable vitals)
+       ```json
+       {
+          "device_id": "wearable_003",
+          "place": "ZONE A (Main Router)",
+          "wifi_rssi": -48,
+          "heart_rate": 76.8,
+          "spo2": 88.0,
+          "temperature": 38.5,
+          "hrv": 251.7,
+          "steps": 0,
+          "stress": "LOW",
+          "fall_alert": false,
+          "nearest_wearable": "wearable_002",
+          "peer_rssi": -42
+       }
+       ```
+    - Mesh / peer discovery
+       ```json
+       {
+          "device_id": "wearable_003",
+          "peer_count": 2,
+          "discovered_peers": [
+             { "id": "wearable_002", "rssi": -42 },
+             { "id": "wearable_004", "rssi": -50 }
+          ]
+       }
+       ```
+    - Zone / router event (drives miner positions on the Mine Map)
+       ```json
+       {
+          "device_id": "wearable_002",
+          "place": "A",
+          "router_mac": "3C:64:CF:A6:5B:B9",
+          "rssi": -31,
+          "status": "connected"
+       }
+       ```
+      The `place` value must exactly match a zone name defined in the mine layout.
+    - Camera environmental sensor
+       ```json
+       {
+          "camera_id": "cam_zone_a",
+          "zone": "ZONE A",
+          "temperature": 32.1,
+          "humidity": 65.0,
+          "co_level": 12.5,
+          "ch4_level": 0.3
+       }
+       ```
+    - Generic sensor (any new sensor type — no code changes needed)
+       ```json
+       {
+          "device_id": "dust_sensor_01",
+          "sensor_type": "DUST",
+          "zone": "ZONE C",
+          "readings": {
+             "pm2_5": 35.2,
+             "pm10": 67.4,
+             "visibility": 12.5
+          }
+       }
+       ```
+      Any keys inside `readings` are stored and displayed automatically.
+
