@@ -233,7 +233,7 @@ export default function CameraView({ initialCameraId }) {
                 </div>
 
                 <div style={styles.sensorCol}>
-                    <SensorBox cameraId={selectedCamera.id} />
+                    <SensorBox cameraId={selectedCamera.deviceId} />
                 </div>
             </div>
         </div>

@@ -1,5 +1,9 @@
 #!/bin/bash
 
+#########################################
+# PULSE Installation Script
+#########################################
+
 echo "========================================="
 echo "      PULSE INSTALLATION"
 echo "========================================="
@@ -28,7 +32,46 @@ command -v npm >/dev/null 2>&1 || {
     exit 1
 }
 
+command -v ffmpeg >/dev/null 2>&1 || {
+    echo "❌ FFmpeg is not installed."
+    exit 1
+}
+
+command -v curl >/dev/null 2>&1 || {
+    echo "❌ curl is not installed."
+    exit 1
+}
+
+[ -f "$PROJECT_DIR/mvnw" ] || {
+    echo "❌ Maven Wrapper missing."
+    exit 1
+}
+
+[ -f "$PROJECT_DIR/mediamtx" ] || {
+    echo "❌ MediaMTX executable missing."
+    exit 1
+}
+
+[ -f "$PROJECT_DIR/mediamtx.yml" ] || {
+    echo "❌ mediamtx.yml missing."
+    exit 1
+}
+
 echo "✅ Dependencies OK"
+
+#########################################
+# Permissions
+#########################################
+
+echo ""
+echo "Setting executable permissions..."
+
+chmod +x "$PROJECT_DIR/mvnw"
+chmod +x "$PROJECT_DIR/mediamtx"
+chmod +x "$PROJECT_DIR/start.sh"
+chmod +x "$PROJECT_DIR/stop.sh"
+chmod +x "$PROJECT_DIR/restart.sh"
+chmod +x "$PROJECT_DIR/status.sh"
 
 #########################################
 # Backend
@@ -37,9 +80,7 @@ echo "✅ Dependencies OK"
 echo ""
 echo "Building backend..."
 
-cd "$PROJECT_DIR"
-
-chmod +x mvnw
+cd "$PROJECT_DIR" || exit 1
 
 ./mvnw clean install
 
@@ -50,7 +91,7 @@ chmod +x mvnw
 echo ""
 echo "Installing frontend packages..."
 
-cd "$PROJECT_DIR/frontend"
+cd "$PROJECT_DIR/frontend" || exit 1
 
 npm install
 
@@ -64,9 +105,11 @@ echo "INSTALLATION COMPLETE"
 echo "========================================="
 
 echo ""
-echo "Run the application using"
-
+echo "To start the application run:"
 echo ""
-echo "./start.sh"
-
+echo "    ./start.sh"
+echo ""
+echo "To check application status:"
+echo ""
+echo "    ./status.sh"
 echo ""

@@ -1,22 +1,45 @@
 #!/bin/bash
 
+#########################################
+# PULSE Stop Script
+#########################################
+
+PROJECT_DIR="$(cd "$(dirname "$0")" && pwd)"
+PID_DIR="$PROJECT_DIR/pids"
+
 echo "========================================="
 echo "Stopping PULSE Project"
 echo "========================================="
 
-# Stop Spring Boot (Maven wrapper + JVM)
-pkill -f "spring-boot:run"
-pkill -f "com.sarvaksh.pulse.PulseApplication"
+echo ""
+echo "Stopping Backend..."
 
-# Stop React/Vite
-pkill -f "vite"
-pkill -f "npm run dev"
+pkill -f "spring-boot:run" 2>/dev/null
+pkill -f "com.sarvaksh.pulse.PulseApplication" 2>/dev/null
 
-# Stop MediaMTX
-pkill -f "mediamtx"
+echo "Stopping Frontend..."
 
-# Remove PID files
-rm -f .backend.pid .frontend.pid .mediamtx.pid
+pkill -f "vite" 2>/dev/null
+pkill -f "npm run dev" 2>/dev/null
+
+echo "Stopping MediaMTX..."
+
+pkill -f "mediamtx" 2>/dev/null
+
+echo "Stopping FFmpeg..."
+
+pkill -f "ffmpeg" 2>/dev/null
+
+sleep 2
 
 echo ""
-echo "PULSE stopped successfully."
+echo "Removing PID files..."
+
+rm -f "$PID_DIR/backend.pid"
+rm -f "$PID_DIR/frontend.pid"
+rm -f "$PID_DIR/mediamtx.pid"
+
+echo ""
+echo "========================================="
+echo "      PULSE STOPPED SUCCESSFULLY"
+echo "========================================="

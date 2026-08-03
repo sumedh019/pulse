@@ -4,7 +4,7 @@
 **Purpose:** Real-time monitoring of mining personnel safety via wearable sensors and IP cameras  
 **Stack:** Java 21 + Spring Boot · MongoDB · React 18 · MQTT · WebRTC
 
-Download the following prerequisites:
+Download the following prerequisites: (Use this script to install all dependencies = ./install.sh)
 - Java 21 : https://adoptium.net/
 - Maven 3.8 : https://maven.apache.org/download.cgi
 - Node.js 18 : https://nodejs.org/
@@ -13,7 +13,7 @@ Download the following prerequisites:
 - MediaMTX : https://github.com/bluenviron/mediamtx/releases
 - ffmpeg : https://ffmpeg.org/download.html
 
-`ffmpeg` must be on the system PATH — verify with `ffmpeg -version`.
+<!-- `ffmpeg` must be on the system PATH — verify with `ffmpeg -version`. -->
 
 Installation of the project:
 1. Clone the repository:
@@ -21,61 +21,44 @@ Installation of the project:
    git clone https://github.com/sumedh019/pulse.git
    cd pulse
    ```
-2. Install frontend dependencies:
+2. Install dependencies: install.sh will verify and download the required files.
    ```bash
-   cd frontend
-   npm install
-   cd ..
+   ./install.sh
    ```
 3. Configure MediaMTX
-    - Download the full MediaMTX release archive from the link above and extract it.
     - Your folder should look like this:
    ```
    MediaMTX/
     │
-    ├── mediamtx.exe
+    ├── mediamtx
     ├── mediamtx.yml
     └── ...
     ```
-    - The default `mediamtx.yml` works as-is. RTSP runs on port 8554, WebRTC WHEP on port 8889.
+    <!-- - The default `mediamtx.yml` works as-is. RTSP runs on port 8554, WebRTC WHEP on port 8889. -->
 
 4. Running the application:
-   Terminal 1: MongoDB
+   1: To start the applications in one go:(In terminal 1)
     ```bash
-    # Linux (Ubuntu)
-    mongod --dbpath /var/data/mongodb
-
-    # Windows
-    mongod --dbpath C:\data\db
+    ./start.sh
     ```
-   Terminal 2: MQTT Broker (Mosquitto)
+   2: Subscribe to All MQTT Topics and view incoming messages in real time on terminal:(In terminal 2)
     ```bash
-    # Linux (Ubuntu)
-    mosquitto
-
-    # Windows
-    mosquitto -v
+    mosquitto_sub -h localhost -t "#" -v
     ```
-   Terminal 3: MediaMTX (run from the folder containing mediamtx.yml)
+   3: To Stop the applications: (In terminal 1)
     ```bash
-    # Linux (Ubuntu)
-    ./mediamtx
-
-    # Windows
-    mediamtx.exe
+    ./stop.sh
     ```
-   Terminal 4: Backend
+   4: To restart application:
     ```bash
-    cd pulse
-    mvn spring-boot:run
+   ./restart.sh
     ```
-   Terminal 5: Frontend
+   5: To check the status of the application
     ```bash
-    cd pulse/frontend
-    npm run dev
+    ./status.sh
     ```
    frontend will be available at:
-   http://localhost:3000
+   http://localhost:3001
 
 5. Configuration:
     - Update `application.yml` to configure MongoDB, MQTT broker, and MediaMTX settings as per your environment.
@@ -100,9 +83,9 @@ Installation of the project:
 
     pulse:
       data:
-        retention-days: 30          # Alerts older than this are auto-deleted
+        retention-days: 30          # Alerts older than this are auto-deleted(can be changed as per the requirement)
       cors:
-        allowed-origins: http://localhost:3000
+        allowed-origins: http://localhost:3001
       mediamtx:
         rtsp-url: rtsp://localhost:8554
       recording:
@@ -137,11 +120,11 @@ Installation of the project:
 
     - Multiple cameras: each camera needs its own unique UDP port (e.g. Zone A = 6767, Zone B = 6768, ...). Repeat the steps above per camera — relays run independently.
 
-    - Start order (important — the relay must be listening before the camera pushes):
+    <!-- - Start order (important — the relay must be listening before the camera pushes):
         1. Start MediaMTX.
         2. Start PULSE backend.
         3. Click Start Relay on the Cameras page.
-        4. Start the camera (push to the UDP port).
+        4. Start the camera (push to the UDP port). -->
 
     - Recording:
         1. With the relay active, click Record on the Cameras page (the button is only visible while the relay is running).

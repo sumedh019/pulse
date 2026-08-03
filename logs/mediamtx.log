@@ -1,8 +1,30 @@
-2026/08/03 11:17:56 INF MediaMTX v1.19.3, linux, amd64
-2026/08/03 11:17:56 WAR configuration file not found (looked in /home/sarvakshnib2/Documents/pulse (2)/pulse/rtsp-simple-server.yml, /home/sarvakshnib2/Documents/pulse (2)/pulse/mediamtx.yml), using an empty configuration
-2026/08/03 11:17:56 INF [RTSP] started with listeners on :8554 (TCP/RTSP), :8000 (UDP/RTP), :8001 (UDP/RTCP)
-2026/08/03 11:17:56 INF [RTMP] started with listener on :1935 (TCP/RTMP)
-2026/08/03 11:17:56 INF [HLS] started with listener on :8888 (TCP/HTTP)
-2026/08/03 11:17:56 INF [WebRTC] started with listeners on :8889 (TCP/HTTP), :8189 (UDP/ICE)
-2026/08/03 11:17:56 INF [SRT] started with listener on :8890 (UDP/SRT)
-2026/08/03 11:17:56 INF [MoQ] started with listeners on :8892 (TCP/HTTP2), :8892 (UDP/HTTP3)
+2026/08/03 14:40:36 INF MediaMTX v1.19.3, linux, amd64
+2026/08/03 14:40:36 WAR configuration file not found (looked in /home/sarvakshnib2/Documents/pulse (2)/pulse/rtsp-simple-server.yml, /home/sarvakshnib2/Documents/pulse (2)/pulse/mediamtx.yml), using an empty configuration
+2026/08/03 14:40:36 INF [RTSP] started with listeners on :8554 (TCP/RTSP), :8000 (UDP/RTP), :8001 (UDP/RTCP)
+2026/08/03 14:40:36 INF [RTMP] started with listener on :1935 (TCP/RTMP)
+2026/08/03 14:40:36 INF [HLS] started with listener on :8888 (TCP/HTTP)
+2026/08/03 14:40:36 INF [WebRTC] started with listeners on :8889 (TCP/HTTP), :8189 (UDP/ICE)
+2026/08/03 14:40:36 INF [SRT] started with listener on :8890 (UDP/SRT)
+2026/08/03 14:40:36 INF [MoQ] started with listeners on :8892 (TCP/HTTP2), :8892 (UDP/HTTP3)
+2026/08/03 14:40:39 INF [WebRTC] [session 24906149] created by 127.0.0.1:32936
+2026/08/03 14:40:39 INF [WebRTC] [session 24906149] closed: path '6a6b43415850a3378e3021c0' is not configured
+2026/08/03 14:40:42 INF [WebRTC] [session 66585b6a] created by 127.0.0.1:32936
+2026/08/03 14:40:42 INF [WebRTC] [session 66585b6a] closed: path '6a6b43415850a3378e3021c0' is not configured
+2026/08/03 14:40:45 INF [WebRTC] [session 7d55b23d] created by 127.0.0.1:32936
+2026/08/03 14:40:45 INF [WebRTC] [session 7d55b23d] closed: path '6a6b43415850a3378e3021c0' is not configured
+2026/08/03 14:40:49 INF [WebRTC] [session 3294aa1f] created by 127.0.0.1:32936
+2026/08/03 14:40:49 INF [WebRTC] [session 3294aa1f] closed: path '6a6b43415850a3378e3021c0' is not configured
+2026/08/03 14:40:52 INF [WebRTC] [session a017aab6] created by 127.0.0.1:32936
+2026/08/03 14:40:52 INF [WebRTC] [session a017aab6] closed: path '6a6b43415850a3378e3021c0' is not configured
+2026/08/03 14:40:55 INF [WebRTC] [session 1f010a95] created by 127.0.0.1:32936
+2026/08/03 14:40:55 INF [WebRTC] [session 1f010a95] closed: path '6a6b43415850a3378e3021c0' is not configured
+2026/08/03 14:40:58 INF [WebRTC] [session 72e9f029] created by 127.0.0.1:32936
+2026/08/03 14:40:58 INF [WebRTC] [session 72e9f029] closed: path '6a6b43415850a3378e3021c0' is not configured
+2026/08/03 14:41:00 INF shutting down gracefully
+2026/08/03 14:41:00 INF [SRT] closing
+2026/08/03 14:41:00 INF [MoQ] closing
+2026/08/03 14:41:00 INF [WebRTC] closing
+2026/08/03 14:41:00 INF [HLS] closing
+2026/08/03 14:41:00 INF [RTMP] closing
+2026/08/03 14:41:00 INF [RTSP] closing
+2026/08/03 14:41:00 INF waiting for running hooks

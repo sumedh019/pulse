@@ -48,7 +48,27 @@ command -v npm >/dev/null 2>&1 || {
     exit 1
 }
 
+[ -f "$PROJECT_DIR/mediamtx.yml" ] || {
+    echo "❌ mediamtx.yml not found."
+    exit 1
+}
+
 echo "✅ Dependencies OK"
+
+#########################################
+# Prevent duplicate processes
+#########################################
+
+echo ""
+echo "Checking existing processes..."
+
+pkill -f "spring-boot:run" 2>/dev/null
+pkill -f "com.sarvaksh.pulse.PulseApplication" 2>/dev/null
+pkill -f "vite" 2>/dev/null
+pkill -f "npm run dev" 2>/dev/null
+pkill -f "mediamtx" 2>/dev/null
+
+sleep 2
 
 #########################################
 # Start MongoDB
@@ -76,10 +96,22 @@ sudo systemctl start mosquitto
 echo ""
 echo "Starting MediaMTX..."
 
-nohup "$PROJECT_DIR/mediamtx" \
+nohup "$PROJECT_DIR/mediamtx" "$PROJECT_DIR/mediamtx.yml" \
 > "$LOG_DIR/mediamtx.log" 2>&1 &
 
 echo $! > "$PID_DIR/mediamtx.pid"
+
+#########################################
+# Wait for MediaMTX
+#########################################
+
+echo ""
+echo "Waiting for MediaMTX..."
+
+until nc -z localhost 8554 >/dev/null 2>&1
+do
+    sleep 1
+done
 
 #########################################
 # Start Backend
@@ -100,7 +132,7 @@ echo $! > "$PID_DIR/backend.pid"
 #########################################
 
 echo ""
-echo "Waiting for backend..."
+echo "Waiting for Backend..."
 
 until curl -s http://localhost:8080 >/dev/null
 do
@@ -131,20 +163,15 @@ echo "      PULSE STARTED SUCCESSFULLY"
 echo "========================================="
 
 echo ""
-
 echo "Backend   : http://localhost:8080"
 echo "Frontend  : http://localhost:3001"
 
 echo ""
-
 echo "Logs"
 
 echo "  logs/backend.log"
-
 echo "  logs/frontend.log"
-
 echo "  logs/mediamtx.log"
 
 echo ""
-
 echo "========================================="

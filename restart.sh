@@ -1,24 +1,34 @@
 #!/bin/bash
 
-echo "========================================="
-echo "         RESTARTING PULSE"
-echo "========================================="
+#########################################
+# PULSE Restart Script
+#########################################
 
 PROJECT_DIR="$(cd "$(dirname "$0")" && pwd)"
+
+echo "========================================="
+echo "        RESTARTING PULSE"
+echo "========================================="
 
 echo ""
 echo "Stopping PULSE..."
 
-"$PROJECT_DIR/stop.sh"
+if ! "$PROJECT_DIR/stop.sh"; then
+    echo "❌ Failed to stop PULSE."
+    exit 1
+fi
 
 sleep 3
 
 echo ""
 echo "Starting PULSE..."
 
-"$PROJECT_DIR/start.sh"
+if ! "$PROJECT_DIR/start.sh"; then
+    echo "❌ Failed to start PULSE."
+    exit 1
+fi
 
 echo ""
 echo "========================================="
-echo "      RESTART COMPLETE"
+echo "      PULSE RESTARTED SUCCESSFULLY"
 echo "========================================="

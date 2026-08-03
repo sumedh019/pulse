@@ -2,8 +2,9 @@
 > frontend@0.0.0 dev
 > vite
 
+2:40:45 pm [vite] (client) Re-optimizing dependencies because vite config has changed
 
-  VITE v8.1.0  ready in 191 ms
+  VITE v8.1.0  ready in 326 ms
 
   ➜  Local:   http://localhost:3001/
   ➜  Network: use --host to expose

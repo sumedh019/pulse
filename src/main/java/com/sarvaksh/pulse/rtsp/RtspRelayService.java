@@ -223,18 +223,23 @@ public class RtspRelayService {
         String rtspSourceUrl = mediaMtxRtspBase + "/" + cameraId;
 
         try {
-            ProcessBuilder pb = new ProcessBuilder(
-                    "ffmpeg",
-                    "-loglevel",      "error",
-                    "-rtsp_transport","tcp",
-                    "-i",             rtspSourceUrl,
-                    "-c:v",           "copy",
-                    "-an",
-                    "-movflags",      "+frag_keyframe+empty_moov",
-                    outputPath
-            );
-            pb.redirectErrorStream(true);
-            Process proc = pb.start();
+    ProcessBuilder pb = new ProcessBuilder(
+            "ffmpeg",
+            "-loglevel",      "error",
+            "-rtsp_transport","tcp",
+            "-i",             rtspSourceUrl,
+            "-c:v",           "copy",
+            "-an",
+            "-movflags",      "+frag_keyframe+empty_moov",
+            outputPath
+    );
+
+    log.info("FFmpeg command: {}", pb.command());
+
+    pb.redirectErrorStream(true);
+
+    Process proc = pb.start();
+
             recordingProcesses.put(cameraId, proc);
             recordingPaths.put(cameraId, outputPath);
             drainProcessOutput(proc, "REC", cameraId);
