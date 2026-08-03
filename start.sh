@@ -154,6 +154,22 @@ nohup npm run dev \
 echo $! > "$PID_DIR/frontend.pid"
 
 #########################################
+# Open Browser
+#########################################
+
+echo ""
+echo "Waiting for frontend..."
+
+until curl -s http://localhost:3001 >/dev/null
+do
+    sleep 1
+done
+
+echo "Opening browser..."
+
+xdg-open http://localhost:3001 >/dev/null 2>&1 &
+
+#########################################
 # Done
 #########################################
 

@@ -17,8 +17,8 @@ export default function NavBar() {
         <nav style={styles.nav}>
             {/* Brand — plain wordmark, no icon box */}
             <div style={styles.brand}>
-                <span style={styles.brandName}>PULSE</span>
-                <span style={styles.brandSub}>SARVAKSH</span>
+                <span style={styles.brandName}>SARVAKSH</span>
+                {/* <span style={styles.brandSub}></span> */}
             </div>
 
             <div style={styles.divider} />
@@ -91,21 +91,21 @@ const styles = {
         lineHeight: 1,
     },
 
-    brandSub: {
-        fontSize: '10px',
-        fontWeight: 600,
-        color: '#6B7280',
-        letterSpacing: '0.12em',
-        lineHeight: 1,
-    },
+    // brandSub: {
+    //     fontSize: '10px',
+    //     fontWeight: 600,
+    //     color: '#6B7280',
+    //     letterSpacing: '0.12em',
+    //     lineHeight: 1,
+    // },
 
-    divider: {
-        width: '1px',
-        height: '28px',
-        background: '#E5E7EB',
-        margin: '0 24px',
-        flexShrink: 0,
-    },
+    // divider: {
+    //     width: '1px',
+    //     height: '28px',
+    //     background: '#E5E7EB',
+    //     margin: '0 24px',
+    //     flexShrink: 0,
+    // },
 
     links: {
         display: 'flex',

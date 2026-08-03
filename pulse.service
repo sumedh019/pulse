@@ -1,0 +1,24 @@
+[Unit]
+Description=Sarvaksh Personnel Monitoring System
+Documentation=https://github.com/sumedh019/pulse
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=forking
+
+User=sarvakshnib2
+WorkingDirectory=/home/sarvakshnib2/Documents/pulse2/pulse
+
+ExecStart=/home/sarvakshnib2/Documents/pulse2/pulse/start.sh
+ExecStop=/home/sarvakshnib2/Documents/pulse2/pulse/stop.sh
+ExecReload=/home/sarvakshnib2/Documents/pulse2/pulse/restart.sh
+
+Restart=on-failure
+RestartSec=5
+
+Environment=HOME=/home/sarvakshnib2
+Environment=PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+[Install]
+WantedBy=multi-user.target

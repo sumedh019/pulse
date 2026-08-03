@@ -13,6 +13,47 @@ Download the following prerequisites: (Use this script to install all dependenci
 - MediaMTX : https://github.com/bluenviron/mediamtx/releases
 - ffmpeg : https://ffmpeg.org/download.html
 
+## Automation Scripts
+
+The project includes shell scripts to simplify installation, startup, monitoring, and shutdown of the complete SARVAKSH Personnel Monitoring System.
+
+| Script | Description |
+|--------|-------------|
+| `install.sh` | Verifies required dependencies, builds the Spring Boot backend, and installs frontend packages. Run once after cloning the repository. |
+| `start.sh` | Starts MongoDB, Mosquitto, MediaMTX, the Spring Boot backend, and the React frontend. Creates log and PID files, waits for the services to become available, and automatically opens the dashboard in the default web browser. |
+| `stop.sh` | Stops all application components and removes generated PID files. |
+| `restart.sh` | Restarts the complete application by executing `stop.sh` followed by `start.sh`. |
+| `status.sh` | Displays the status of all services and verifies that the required ports are active. |
+
+### Usage
+
+```bash
+./install.sh     # First-time setup
+./start.sh       # Start the complete application
+./status.sh      # Check application status
+./restart.sh     # Restart all services
+./stop.sh        # Stop the application
+```
+
+### Ubuntu Service (Optional)
+
+A `pulse.service` systemd service is provided for Ubuntu systems. It enables the complete application stack to be managed as a background service and optionally started automatically during system boot.
+
+```bash
+sudo systemctl start pulse
+sudo systemctl stop pulse
+sudo systemctl restart pulse
+sudo systemctl status pulse
+sudo systemctl enable pulse
+```
+
+The service starts:
+- MongoDB
+- Mosquitto MQTT Broker
+- MediaMTX
+- Spring Boot Backend
+- React Frontend
+
 <!-- `ffmpeg` must be on the system PATH — verify with `ffmpeg -version`. -->
 
 Installation of the project:
