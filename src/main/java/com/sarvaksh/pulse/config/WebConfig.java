@@ -20,17 +20,38 @@ public class WebConfig implements WebMvcConfigurer {
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/api/**")
-                .allowedOrigins(allowedOrigins)
-                .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
-                .allowedHeaders("Content-Type", "Authorization")
-                .allowCredentials(true)
-                .maxAge(3600);
+            .allowedOrigins(
+                "http://localhost:3000",
+                "http://localhost:3001"
+            )
+            .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
+            .allowedHeaders("*")
+            .allowCredentials(true);
 
-        // WebSocket endpoint
         registry.addMapping("/ws/**")
-                .allowedOrigins(allowedOrigins)
-                .allowedMethods("GET", "POST", "OPTIONS")
-                .allowedHeaders("*")
-                .allowCredentials(true);
-    }
+            .allowedOrigins(
+                "http://localhost:3000",
+                "http://localhost:3001"
+            )
+            .allowedMethods("*")
+            .allowedHeaders("*")
+            .allowCredentials(true);
+}
+
+    // @Override
+    // public void addCorsMappings(CorsRegistry registry) {
+    //     registry.addMapping("/api/**")
+    //             .allowedOrigins(allowedOrigins)
+    //             .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
+    //             .allowedHeaders("Content-Type", "Authorization")
+    //             .allowCredentials(true)
+    //             .maxAge(3600);
+
+    //     // WebSocket endpoint
+    //     registry.addMapping("/ws/**")
+    //             .allowedOrigins(allowedOrigins)
+    //             .allowedMethods("GET", "POST", "OPTIONS")
+    //             .allowedHeaders("*")
+    //             .allowCredentials(true);
+    // }
 }

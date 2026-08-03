@@ -376,183 +376,289 @@ export default function CameraView({ initialCameraId }) {
 
 const styles = {
     wrapper: {
-        background: '#0d1225',
-        border: '1px solid #1a2035',
-        borderRadius: '10px',
+        background: '#FFFFFF',
+        border: '1px solid #E2E8F0',
+        borderRadius: '16px',
         overflow: 'hidden',
         display: 'flex',
         flexDirection: 'column',
+        boxShadow: '0 1px 3px rgba(15,23,42,0.08)',
     },
+
     strip: {
         display: 'flex',
-        borderBottom: '1px solid #1a2035',
-        background: '#080d1a',
         overflowX: 'auto',
+        background: '#F8FAFC',
+        borderBottom: '1px solid #E2E8F0',
     },
+
     stripBtn: {
         display: 'flex',
         alignItems: 'center',
-        gap: '7px',
-        padding: '10px 16px',
-        background: 'none',
+        gap: '8px',
+        padding: '14px 18px',
+        background: 'transparent',
         border: 'none',
-        borderRight: '1px solid #1a2035',
-        color: '#475569',
-        fontSize: '12px',
+        borderRight: '1px solid #E2E8F0',
+        color: '#64748B',
+        fontSize: '13px',
         cursor: 'pointer',
         whiteSpace: 'nowrap',
-        transition: 'background 0.15s, color 0.15s',
+        transition: '.2s',
     },
+
     stripBtnActive: {
-        background: '#0d1225',
-        color: '#e2e8f0',
-        borderBottom: '2px solid #00d4aa',
+        background: '#FFFFFF',
+        color: '#111827',
+        borderBottom: '3px solid #2563EB',
+        fontWeight: 600,
     },
-    stripZone: { fontSize: '11px', color: '#334155' },
+
+    stripZone: {
+        fontSize: '12px',
+        color: '#94A3B8',
+    },
+
     recDot: {
-        fontSize: '8px',
-        color: '#ef4444',
-        animation: 'pulse 1s infinite',
+        fontSize: '9px',
+        color: '#DC2626',
         lineHeight: 1,
     },
+
     statusBar: {
         display: 'flex',
-        alignItems: 'center',
         justifyContent: 'space-between',
-        padding: '6px 16px',
-        flexShrink: 0,
+        alignItems: 'center',
+        padding: '10px 18px',
+        background: '#F8FAFC',
+        borderBottom: '1px solid #E2E8F0',
     },
+
     statusClose: {
         background: 'none',
         border: 'none',
-        color: 'inherit',
         cursor: 'pointer',
-        fontSize: '11px',
-        opacity: 0.6,
+        color: 'inherit',
+        fontSize: '12px',
     },
+
     main: {
         display: 'flex',
-        gap: '1px',
-        background: '#1a2035',
-        minHeight: '340px',
+        gap: '18px',
+        padding: '18px',
+        background: '#F3F6FA',
+        minHeight: '520px',
     },
+
     videoCol: {
-        flex: 2,
+        flex: 2.4,
+        background: '#FFFFFF',
+        border: '1px solid #E2E8F0',
+        borderRadius: '14px',
+        overflow: 'hidden',
         display: 'flex',
         flexDirection: 'column',
-        background: '#0d1225',
+        boxShadow: '0 1px 3px rgba(15,23,42,0.08)',
     },
+
     videoHeader: {
         display: 'flex',
-        alignItems: 'center',
         justifyContent: 'space-between',
-        padding: '12px 16px',
-        borderBottom: '1px solid #1a2035',
+        alignItems: 'center',
+        padding: '18px 20px',
+        borderBottom: '1px solid #E2E8F0',
+        background: '#FFFFFF',
     },
+
     videoHeaderLeft: {
         display: 'flex',
         flexDirection: 'column',
-        gap: '2px',
+        gap: '4px',
     },
+
     videoHeaderActions: {
         display: 'flex',
+        gap: '10px',
         alignItems: 'center',
-        gap: '8px',
     },
-    camTitle: { fontSize: '14px', fontWeight: 700, color: '#f1f5f9', fontFamily: 'monospace' },
-    camZone:  { fontSize: '11px', color: '#475569', fontFamily: 'monospace' },
+
+    camTitle: {
+        fontSize: '18px',
+        fontWeight: 700,
+        color: '#111827',
+        fontFamily: 'monospace',
+    },
+
+    camZone: {
+        fontSize: '13px',
+        color: '#64748B',
+        fontFamily: 'monospace',
+    },
+
     relayBtn: {
         border: '1px solid',
-        borderRadius: '8px',
-        fontSize: '12px',
-        fontWeight: 600,
-        padding: '7px 16px',
+        borderRadius: '10px',
+        padding: '10px 18px',
         cursor: 'pointer',
-        letterSpacing: '0.03em',
-        transition: 'opacity 0.15s',
+        fontWeight: 600,
+        fontSize: '13px',
     },
+
     relayBtnStart: {
-        background: '#00d4aa12',
-        borderColor: '#00d4aa40',
-        color: '#00d4aa',
+        background: '#DBEAFE',
+        borderColor: '#93C5FD',
+        color: '#2563EB',
     },
+
     relayBtnStop: {
-        background: '#ef444412',
-        borderColor: '#ef444440',
-        color: '#ef4444',
+        background: '#FEE2E2',
+        borderColor: '#FCA5A5',
+        color: '#DC2626',
     },
+
     recBtn: {
         border: '1px solid',
-        borderRadius: '8px',
-        fontSize: '12px',
-        fontWeight: 600,
-        padding: '7px 14px',
+        borderRadius: '10px',
+        padding: '10px 18px',
         cursor: 'pointer',
-        letterSpacing: '0.03em',
         display: 'flex',
         alignItems: 'center',
         gap: '6px',
-        transition: 'opacity 0.15s',
+        fontWeight: 600,
+        fontSize: '13px',
     },
+
     recBtnStart: {
-        background: '#f9731612',
-        borderColor: '#f9731640',
-        color: '#f97316',
+        background: '#FEF3C7',
+        borderColor: '#FCD34D',
+        color: '#D97706',
     },
+
     recBtnStop: {
-        background: '#ef444418',
-        borderColor: '#ef444450',
-        color: '#ef4444',
+        background: '#FEE2E2',
+        borderColor: '#FCA5A5',
+        color: '#DC2626',
     },
+
     recIndicator: {
         fontSize: '10px',
-        animation: 'pulse 1s infinite',
     },
+
     sensorCol: {
         flex: 1,
-        background: '#0d1225',
-        display: 'flex',
-        flexDirection: 'column',
+        background: '#FFFFFF',
+        border: '1px solid #E2E8F0',
+        borderRadius: '14px',
+        overflow: 'hidden',
+        boxShadow: '0 1px 3px rgba(15,23,42,0.08)',
     },
 }
 
 const videoStyles = {
     wrapper: {
         flex: 1,
+        background: '#111827',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        minHeight: '280px',
-        background: '#080d1a',
+        minHeight: '420px',
     },
+
     offline: {
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
-        gap: '6px',
+        gap: '8px',
     },
-    offlineIcon:  { fontSize: '36px', color: '#1a2035', marginBottom: '4px' },
-    offlineLabel: { fontSize: '13px', fontWeight: 500, color: '#334155' },
-    offlineHint:  { fontSize: '11px', color: '#1a2035', fontFamily: 'monospace' },
+
+    offlineIcon: {
+        fontSize: '42px',
+        color: '#475569',
+    },
+
+    offlineLabel: {
+        fontSize: '16px',
+        fontWeight: 600,
+        color: '#CBD5E1',
+    },
+
+    offlineHint: {
+        fontSize: '13px',
+        color: '#94A3B8',
+        fontFamily: 'monospace',
+    },
 }
 
 const sensorStyles = {
-    box:    { padding: '18px', display: 'flex', flexDirection: 'column', gap: '14px', flex: 1 },
-    header: { display: 'flex', justifyContent: 'space-between', alignItems: 'center' },
-    title:  { fontSize: '10px', fontWeight: 600, color: '#475569', letterSpacing: '0.1em', textTransform: 'uppercase' },
-    zone:   { fontSize: '10px', color: '#334155', fontFamily: 'monospace' },
-    grid:   { display: 'flex', flexDirection: 'column', gap: '8px' },
+    box: {
+        padding: '20px',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '16px',
+        flex: 1,
+        background: '#FFFFFF',
+    },
+
+    header: {
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+    },
+
+    title: {
+        fontSize: '11px',
+        fontWeight: 700,
+        color: '#64748B',
+        letterSpacing: '.12em',
+        textTransform: 'uppercase',
+    },
+
+    zone: {
+        fontSize: '12px',
+        color: '#94A3B8',
+        fontFamily: 'monospace',
+    },
+
+    grid: {
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '10px',
+    },
+
     reading: {
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center',
-        padding: '10px 12px',
-        background: '#080d1a',
-        borderRadius: '8px',
-        border: '1px solid #1a2035',
+        padding: '14px 16px',
+        background: '#F8FAFC',
+        border: '1px solid #E2E8F0',
+        borderRadius: '10px',
     },
-    label: { fontSize: '12px', fontWeight: 500, color: '#475569' },
-    value: { fontSize: '14px', fontWeight: 700, fontFamily: 'monospace' },
-    ts:    { fontSize: '10px', color: '#334155', fontFamily: 'monospace', textAlign: 'right' },
-    empty: { fontSize: '12px', color: '#334155', textAlign: 'center', padding: '24px 0' },
+
+    label: {
+        fontSize: '13px',
+        color: '#475569',
+        fontWeight: 500,
+        textTransform: 'capitalize',
+    },
+
+    value: {
+        fontSize: '15px',
+        fontWeight: 700,
+        fontFamily: 'monospace',
+    },
+
+    ts: {
+        textAlign: 'right',
+        fontSize: '11px',
+        color: '#94A3B8',
+        fontFamily: 'monospace',
+    },
+
+    empty: {
+        textAlign: 'center',
+        padding: '50px 0',
+        color: '#94A3B8',
+        fontSize: '14px',
+    },
 }

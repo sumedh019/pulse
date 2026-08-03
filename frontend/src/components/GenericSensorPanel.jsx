@@ -104,7 +104,7 @@ export default function GenericSensorPanel({ deviceId, onClose }) {
                                                 <Line
                                                     type="monotone"
                                                     dataKey="value"
-                                                    stroke="#00d4aa"
+                                                    stroke="#2563EB"
                                                     strokeWidth={1.5}
                                                     dot={false}
                                                     isAnimationActive={false}
@@ -140,43 +140,44 @@ export default function GenericSensorPanel({ deviceId, onClose }) {
 }
 
 const tooltipStyle = {
-    background: '#0a0f1e',
-    border: '1px solid #1a2744',
-    borderRadius: '4px',
+    background: '#FFFFFF',
+    border: '1px solid #E5E7EB',
+    borderRadius: '6px',
     fontSize: '11px',
     fontFamily: 'monospace',
-    color: '#94a3b8',
+    color: '#374151',
+    boxShadow: '0 4px 12px rgba(0,0,0,0.12)',
 }
 
 const styles = {
     overlay: {
         position: 'fixed',
         inset: 0,
-        background: 'rgba(0,0,0,0.7)',
+        background: 'rgba(17,24,39,0.45)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         zIndex: 300,
     },
     panel: {
-        background: '#0d1117',
-        border: '1px solid #1e2530',
-        borderRadius: '8px',
+        background: '#FFFFFF',
+        border: '1px solid #E5E7EB',
+        borderRadius: '12px',
         width: '780px',
         maxWidth: '95vw',
         maxHeight: '85vh',
         display: 'flex',
         flexDirection: 'column',
         overflow: 'hidden',
-        boxShadow: '0 24px 64px rgba(0,0,0,0.7)',
+        boxShadow: '0 20px 40px rgba(0,0,0,0.15)',
     },
     header: {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
         padding: '14px 18px',
-        borderBottom: '1px solid #1e2530',
-        background: '#080c12',
+        borderBottom: '1px solid #E5E7EB',
+        background: '#F9FAFB',
     },
     headerLeft: {
         display: 'flex',
@@ -191,15 +192,15 @@ const styles = {
     deviceId: {
         fontSize: '14px',
         fontWeight: 700,
-        color: '#f1f5f9',
+        color: '#111827',
         fontFamily: 'monospace',
     },
     badge: {
         fontSize: '10px',
         fontWeight: 700,
-        color: '#00d4aa',
-        background: '#002a22',
-        border: '1px solid #00d4aa33',
+        color: '#2563EB',
+        background: '#EFF6FF',
+        border: '1px solid #BFDBFE',
         borderRadius: '4px',
         padding: '2px 8px',
         fontFamily: 'monospace',
@@ -207,24 +208,24 @@ const styles = {
     },
     zone: {
         fontSize: '11px',
-        color: '#475569',
+        color: '#6B7280',
         fontFamily: 'monospace',
     },
     live: {
         fontSize: '10px',
         fontWeight: 700,
-        color: '#22c55e',
+        color: '#10B981',
         fontFamily: 'monospace',
         letterSpacing: '0.1em',
     },
     closeBtn: {
-        background: 'none',
-        border: '1px solid #1e2530',
-        color: '#64748b',
+        background: '#FFFFFF',
+        border: '1px solid #D1D5DB',
+        color: '#6B7280',
         cursor: 'pointer',
         width: '28px',
         height: '28px',
-        borderRadius: '5px',
+        borderRadius: '6px',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -233,12 +234,12 @@ const styles = {
         display: 'grid',
         gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))',
         gap: '1px',
-        background: '#1e2530',
+        background: '#E5E7EB',
         flex: 1,
         overflowY: 'auto',
     },
     card: {
-        background: '#0d1117',
+        background: '#FFFFFF',
         padding: '14px',
         display: 'flex',
         flexDirection: 'column',
@@ -252,14 +253,14 @@ const styles = {
     cardLabel: {
         fontSize: '9px',
         fontWeight: 700,
-        color: '#475569',
+        color: '#6B7280',
         letterSpacing: '0.1em',
         fontFamily: 'monospace',
     },
     cardValue: {
         fontSize: '22px',
         fontWeight: 700,
-        color: '#00d4aa',
+        color: '#2563EB',
         fontFamily: 'monospace',
         fontVariantNumeric: 'tabular-nums',
     },
@@ -272,12 +273,12 @@ const styles = {
     },
     rangeLabel: {
         fontSize: '9px',
-        color: '#334155',
+        color: '#6B7280',
         fontFamily: 'monospace',
     },
     pts: {
         fontSize: '9px',
-        color: '#1e2530',
+        color: '#9CA3AF',
         fontFamily: 'monospace',
     },
     footer: {
@@ -285,24 +286,24 @@ const styles = {
         justifyContent: 'space-between',
         alignItems: 'center',
         padding: '8px 18px',
-        borderTop: '1px solid #1e2530',
-        background: '#080c12',
+        borderTop: '1px solid #E5E7EB',
+        background: '#F9FAFB',
     },
     ts: {
         fontSize: '10px',
-        color: '#334155',
+        color: '#6B7280',
         fontFamily: 'monospace',
     },
     hint: {
         fontSize: '10px',
-        color: '#1e2530',
+        color: '#9CA3AF',
         fontFamily: 'monospace',
     },
     empty: {
         padding: '40px',
         textAlign: 'center',
         fontSize: '12px',
-        color: '#334155',
+        color: '#6B7280',
         fontFamily: 'monospace',
         flex: 1,
     },

@@ -1,0 +1,141 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -------------------------< com.sarvaksh:pulse >-------------------------
+[INFO] Building  0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] >>> spring-boot:4.1.0:run (default-cli) > test-compile @ pulse >>>
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ pulse ---
+[INFO] Copying 3 resources from src/main/resources to target/classes
+[INFO] Copying 0 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ pulse ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ pulse ---
+[INFO] skip non existing resourceDirectory /home/sarvakshnib2/Documents/pulse (2)/pulse/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ pulse ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] <<< spring-boot:4.1.0:run (default-cli) < test-compile @ pulse <<<
+[INFO] 
+[INFO] 
+[INFO] --- spring-boot:4.1.0:run (default-cli) @ pulse ---
+[INFO] Attaching agents: []
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.0)
+
+2026-08-03T10:59:53.004+05:30  INFO 8008 --- [pulse] [  restartedMain] com.sarvaksh.pulse.PulseApplication      : Starting PulseApplication using Java 21.0.11 with PID 8008 (/home/sarvakshnib2/Documents/pulse (2)/pulse/target/classes started by sarvakshnib2 in /home/sarvakshnib2/Documents/pulse (2)/pulse)
+2026-08-03T10:59:53.006+05:30 DEBUG 8008 --- [pulse] [  restartedMain] com.sarvaksh.pulse.PulseApplication      : Running with Spring Boot v4.1.0, Spring v7.0.8
+2026-08-03T10:59:53.006+05:30  INFO 8008 --- [pulse] [  restartedMain] com.sarvaksh.pulse.PulseApplication      : The following 1 profile is active: "dev"
+2026-08-03T10:59:53.052+05:30  INFO 8008 --- [pulse] [  restartedMain] .e.DevToolsPropertyDefaultsPostProcessor : Devtools property defaults active! Set 'spring.devtools.add-properties' to 'false' to disable
+2026-08-03T10:59:53.052+05:30  INFO 8008 --- [pulse] [  restartedMain] .e.DevToolsPropertyDefaultsPostProcessor : For additional web related logging consider setting the 'logging.level.web' property to 'DEBUG'
+2026-08-03T10:59:53.572+05:30  INFO 8008 --- [pulse] [  restartedMain] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data MongoDB repositories in DEFAULT mode.
+2026-08-03T10:59:53.624+05:30  INFO 8008 --- [pulse] [  restartedMain] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 47 ms. Found 11 MongoDB repository interfaces.
+2026-08-03T10:59:53.988+05:30  INFO 8008 --- [pulse] [  restartedMain] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8080 (http)
+2026-08-03T10:59:54.000+05:30  INFO 8008 --- [pulse] [  restartedMain] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-08-03T10:59:54.000+05:30  INFO 8008 --- [pulse] [  restartedMain] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.22]
+2026-08-03T10:59:54.024+05:30  INFO 8008 --- [pulse] [  restartedMain] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 971 ms
+2026-08-03T10:59:54.171+05:30  INFO 8008 --- [pulse] [  restartedMain] org.mongodb.driver.client                : MongoClient with metadata {"driver": {"name": "mongo-java-driver|spring-boot|sync", "version": "5.8.0"}, "os": {"type": "Linux", "name": "Linux", "architecture": "amd64", "version": "6.8.0-136-lowlatency"}, "platform": "Java/Ubuntu/21.0.11+10-1-22.04.2-Ubuntu"} created with settings MongoClientSettings{readPreference=primary, writeConcern=WriteConcern{w=null, wTimeout=null ms, journal=null}, retryWrites=true, retryReads=true, readConcern=ReadConcern{level=null}, credential=null, transportSettings=null, commandListeners=[], codecRegistry=ProvidersCodecRegistry{codecProviders=[ValueCodecProvider{}, BsonValueCodecProvider{}, DBRefCodecProvider{}, DBObjectCodecProvider{}, DocumentCodecProvider{}, CollectionCodecProvider{}, IterableCodecProvider{}, MapCodecProvider{}, GeoJsonCodecProvider{}, GridFSFileCodecProvider{}, Jsr310CodecProvider{}, JsonObjectCodecProvider{}, BsonCodecProvider{}, com.mongodb.client.model.mql.ExpressionCodecProvider@557e3cfb, com.mongodb.Jep395RecordCodecProvider@55dc4070, com.mongodb.KotlinCodecProvider@beb8539, EnumCodecProvider{}]}, loggerSettings=LoggerSettings{maxDocumentLength=1000}, clusterSettings={hosts=[localhost:27017], srvServiceName=mongodb, mode=SINGLE, requiredClusterType=UNKNOWN, requiredReplicaSetName='null', serverSelector='null', clusterListeners='[]', serverSelectionTimeout='30000 ms', localThreshold='15 ms'}, socketSettings=SocketSettings{connectTimeoutMS=10000, readTimeoutMS=0, receiveBufferSize=0, proxySettings=ProxySettings{host=null, port=null, username=null, password=null}}, heartbeatSocketSettings=SocketSettings{connectTimeoutMS=10000, readTimeoutMS=10000, receiveBufferSize=0, proxySettings=ProxySettings{host=null, port=null, username=null, password=null}}, connectionPoolSettings=ConnectionPoolSettings{maxSize=100, minSize=0, maxWaitTimeMS=120000, maxConnectionLifeTimeMS=0, maxConnectionIdleTimeMS=0, maintenanceInitialDelayMS=0, maintenanceFrequencyMS=60000, connectionPoolListeners=[], maxConnecting=2}, serverSettings=ServerSettings{heartbeatFrequencyMS=10000, minHeartbeatFrequencyMS=500, serverMonitoringMode=AUTO, serverListeners='[]', serverMonitorListeners='[]'}, sslSettings=SslSettings{enabled=false, invalidHostNameAllowed=false, context=null}, applicationName='null', compressorList=[], uuidRepresentation=UNSPECIFIED, serverApi=null, autoEncryptionSettings=null, dnsClient=null, inetAddressResolver=null, contextProvider=null, timeoutMS=null}
+2026-08-03T10:59:54.187+05:30  INFO 8008 --- [pulse] [localhost:27017] org.mongodb.driver.cluster               : Monitor thread successfully connected to server with description ServerDescription{address=localhost:27017, type=STANDALONE, cryptd=false, state=CONNECTED, ok=true, minWireVersion=0, maxWireVersion=25, maxDocumentSize=16777216, logicalSessionTimeoutMinutes=30, roundTripTimeNanos=13816695, minRoundTripTimeNanos=0}
+2026-08-03T10:59:54.982+05:30  INFO 8008 --- [pulse] [  restartedMain] com.sarvaksh.pulse.mqtt.MqttListener     : Subscribed to MQTT topic: #
+2026-08-03T10:59:54.982+05:30  INFO 8008 --- [pulse] [  restartedMain] com.sarvaksh.pulse.mqtt.MqttListener     : MQTT subscriptions active: 1 topic(s)
+2026-08-03T10:59:55.250+05:30  INFO 8008 --- [pulse] [  restartedMain] o.s.m.s.b.SimpleBrokerMessageHandler     : Starting...
+2026-08-03T10:59:55.251+05:30  INFO 8008 --- [pulse] [  restartedMain] o.s.m.s.b.SimpleBrokerMessageHandler     : BrokerAvailabilityEvent[available=true, SimpleBrokerMessageHandler [org.springframework.messaging.simp.broker.DefaultSubscriptionRegistry@dc43b4f]]
+2026-08-03T10:59:55.251+05:30  INFO 8008 --- [pulse] [  restartedMain] o.s.m.s.b.SimpleBrokerMessageHandler     : Started.
+2026-08-03T10:59:55.262+05:30  INFO 8008 --- [pulse] [  restartedMain] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-08-03T10:59:55.267+05:30  INFO 8008 --- [pulse] [  restartedMain] com.sarvaksh.pulse.PulseApplication      : Started PulseApplication in 2.622 seconds (process running for 2.943)
+2026-08-03T10:59:55.303+05:30 DEBUG 8008 --- [pulse] [  restartedMain] com.sarvaksh.pulse.config.MongoConfig    : Collection already exists, skipping: telemetry
+2026-08-03T10:59:55.304+05:30 DEBUG 8008 --- [pulse] [  restartedMain] com.sarvaksh.pulse.config.MongoConfig    : Collection already exists, skipping: network_metrics
+2026-08-03T10:59:55.305+05:30 DEBUG 8008 --- [pulse] [  restartedMain] com.sarvaksh.pulse.config.MongoConfig    : Collection already exists, skipping: zone_events
+2026-08-03T10:59:55.307+05:30 DEBUG 8008 --- [pulse] [  restartedMain] com.sarvaksh.pulse.config.MongoConfig    : Collection already exists, skipping: camera_sensors
+2026-08-03T10:59:55.308+05:30 DEBUG 8008 --- [pulse] [  restartedMain] com.sarvaksh.pulse.config.MongoConfig    : Collection already exists, skipping: generic_sensors
+2026-08-03T10:59:55.315+05:30 DEBUG 8008 --- [pulse] [  restartedMain] com.sarvaksh.pulse.config.MongoConfig    : TTL index already exists on alerts.ts
+2026-08-03T10:59:55.323+05:30 DEBUG 8008 --- [pulse] [  restartedMain] o.s.data.mongodb.core.MongoTemplate      : Executing count: {} in collection: alert_thresholds
+2026-08-03T10:59:55.332+05:30 DEBUG 8008 --- [pulse] [  restartedMain] com.sarvaksh.pulse.config.MongoConfig    : Alert thresholds already seeded, skipping.
+2026-08-03T10:59:55.332+05:30  INFO 8008 --- [pulse] [  restartedMain] com.sarvaksh.pulse.config.MongoConfig    : MongoDB collections initialized. Retention: 7 days.
+2026-08-03T10:59:55.944+05:30  INFO 8008 --- [pulse] [nio-8080-exec-4] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-08-03T10:59:55.944+05:30  INFO 8008 --- [pulse] [nio-8080-exec-4] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-08-03T10:59:55.945+05:30  INFO 8008 --- [pulse] [nio-8080-exec-4] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-08-03T10:59:55.972+05:30 DEBUG 8008 --- [pulse] [nio-8080-exec-2] o.s.data.mongodb.core.MongoTemplate      : find using query: {} fields: Document{{}} sort: null for class: class com.sarvaksh.pulse.model.Device in collection: devices
+2026-08-03T10:59:55.972+05:30 DEBUG 8008 --- [pulse] [nio-8080-exec-6] o.s.data.mongodb.core.MongoTemplate      : find using query: {} fields: Document{{}} sort: null for class: class com.sarvaksh.pulse.model.CameraSensor in collection: camera_sensors
+2026-08-03T10:59:55.973+05:30 DEBUG 8008 --- [pulse] [nio-8080-exec-1] o.s.d.m.r.query.MongoQueryCreator        : Created query Query: {}, Fields: {}, Sort: { "timestamp" : -1}
+2026-08-03T10:59:55.979+05:30 DEBUG 8008 --- [pulse] [nio-8080-exec-1] o.s.data.mongodb.core.MongoTemplate      : find using query: {} fields: Document{{}} sort: { "timestamp" : -1} for class: class com.sarvaksh.pulse.model.ZoneEvent in collection: zone_events
+2026-08-03T10:59:56.007+05:30 DEBUG 8008 --- [pulse] [nio-8080-exec-4] o.s.data.mongodb.core.MongoTemplate      : find using query: {} fields: Document{{}} sort: null for class: class com.sarvaksh.pulse.model.ZoneDefinition in collection: zone_definitions
+2026-08-03T10:59:56.007+05:30 DEBUG 8008 --- [pulse] [nio-8080-exec-5] o.s.data.mongodb.core.MongoTemplate      : find using query: {} fields: Document{{}} sort: null for class: class com.sarvaksh.pulse.model.TunnelDefinition in collection: tunnel_definitions
+2026-08-03T10:59:56.007+05:30 DEBUG 8008 --- [pulse] [nio-8080-exec-3] o.s.data.mongodb.core.MongoTemplate      : find using query: {} fields: Document{{}} sort: null for class: class com.sarvaksh.pulse.model.CameraDefinition in collection: camera_definitions
+2026-08-03T10:59:56.077+05:30 DEBUG 8008 --- [pulse] [nio-8080-exec-8] o.s.d.m.r.query.MongoQueryCreator        : Created query Query: {}, Fields: {}, Sort: { "timestamp" : -1}
+2026-08-03T10:59:56.078+05:30 DEBUG 8008 --- [pulse] [nio-8080-exec-8] o.s.data.mongodb.core.MongoTemplate      : find using query: {} fields: Document{{}} sort: { "timestamp" : -1} for class: class com.sarvaksh.pulse.model.ZoneEvent in collection: zone_events
+2026-08-03T10:59:56.079+05:30 DEBUG 8008 --- [pulse] [nio-8080-exec-7] o.s.d.m.r.query.MongoQueryCreator        : Created query Query: { "acknowledged" : false}, Fields: {}, Sort: { "timestamp" : -1}
+2026-08-03T10:59:56.082+05:30 DEBUG 8008 --- [pulse] [nio-8080-exec-7] o.s.data.mongodb.core.MongoTemplate      : find using query: { "acknowledged" : false} fields: Document{{}} sort: { "timestamp" : -1} for class: class com.sarvaksh.pulse.model.Alert in collection: alerts
+2026-08-03T11:00:55.251+05:30  INFO 8008 --- [pulse] [MessageBroker-2] o.s.w.s.c.WebSocketMessageBrokerStats    : WebSocketSession[1 current WS(1)-HttpStream(0)-HttpPoll(0), 1 total, 0 closed abnormally (0 connect failure, 0 send limit, 0 transport error)], stompSubProtocol[processed CONNECT(1)-CONNECTED(1)-DISCONNECT(0)], stompBrokerRelay[null], inboundChannel[pool size = 12, active threads = 0, queued tasks = 0, completed tasks = 18], outboundChannel[pool size = 1, active threads = 0, queued tasks = 0, completed tasks = 1], sockJsScheduler[pool size = 6, active threads = 1, queued tasks = 2, completed tasks = 14]
+2026-08-03T11:12:27.371+05:30 ERROR 8008 --- [pulse] [nio-8080-exec-4] c.s.pulse.config.GlobalExceptionHandler  : Unhandled exception: No static resource  for request '/'.
+
+org.springframework.web.servlet.resource.NoResourceFoundException: No static resource  for request '/'.
+	at org.springframework.web.servlet.resource.ResourceHttpRequestHandler.handleRequest(ResourceHttpRequestHandler.java:527) ~[spring-webmvc-7.0.8.jar:7.0.8]
+	at org.springframework.web.servlet.mvc.HttpRequestHandlerAdapter.handle(HttpRequestHandlerAdapter.java:50) ~[spring-webmvc-7.0.8.jar:7.0.8]
+	at org.springframework.web.servlet.DispatcherServlet.doDispatch(DispatcherServlet.java:963) ~[spring-webmvc-7.0.8.jar:7.0.8]
+	at org.springframework.web.servlet.DispatcherServlet.doService(DispatcherServlet.java:866) ~[spring-webmvc-7.0.8.jar:7.0.8]
+	at org.springframework.web.servlet.FrameworkServlet.processRequest(FrameworkServlet.java:1000) ~[spring-webmvc-7.0.8.jar:7.0.8]
+	at org.springframework.web.servlet.FrameworkServlet.doGet(FrameworkServlet.java:892) ~[spring-webmvc-7.0.8.jar:7.0.8]
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:622) ~[tomcat-embed-core-11.0.22.jar:6.1]
+	at org.springframework.web.servlet.FrameworkServlet.service(FrameworkServlet.java:874) ~[spring-webmvc-7.0.8.jar:7.0.8]
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:710) ~[tomcat-embed-core-11.0.22.jar:6.1]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:128) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+	at org.apache.tomcat.websocket.server.WsFilter.doFilter(WsFilter.java:53) ~[tomcat-embed-websocket-11.0.22.jar:11.0.22]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:107) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+	at org.springframework.web.filter.RequestContextFilter.doFilterInternal(RequestContextFilter.java:100) ~[spring-web-7.0.8.jar:7.0.8]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-7.0.8.jar:7.0.8]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:107) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+	at org.springframework.web.filter.FormContentFilter.doFilterInternal(FormContentFilter.java:93) ~[spring-web-7.0.8.jar:7.0.8]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-7.0.8.jar:7.0.8]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:107) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+	at org.springframework.web.filter.CharacterEncodingFilter.doFilterInternal(CharacterEncodingFilter.java:199) ~[spring-web-7.0.8.jar:7.0.8]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-7.0.8.jar:7.0.8]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:107) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+	at org.apache.catalina.core.StandardWrapperValve.invoke(StandardWrapperValve.java:165) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+	at org.apache.catalina.core.StandardContextValve.invoke(StandardContextValve.java:77) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+	at org.apache.catalina.authenticator.AuthenticatorBase.invoke(AuthenticatorBase.java:492) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+	at org.apache.catalina.core.StandardHostValve.invoke(StandardHostValve.java:113) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+	at org.apache.catalina.valves.ErrorReportValve.invoke(ErrorReportValve.java:83) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+	at org.apache.catalina.core.StandardEngineValve.invoke(StandardEngineValve.java:72) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+	at org.apache.catalina.connector.CoyoteAdapter.service(CoyoteAdapter.java:341) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+	at org.apache.coyote.http11.Http11Processor.service(Http11Processor.java:397) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+	at org.apache.coyote.AbstractProcessorLight.process(AbstractProcessorLight.java:63) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+	at org.apache.coyote.AbstractProtocol$ConnectionHandler.process(AbstractProtocol.java:1272) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+	at org.apache.tomcat.util.net.NioEndpoint$SocketProcessor.doRun(NioEndpoint.java:1801) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+	at org.apache.tomcat.util.net.SocketProcessorBase.run(SocketProcessorBase.java:52) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:946) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:480) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+	at org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:57) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+	at java.base/java.lang.Thread.run(Thread.java:1583) ~[na:na]
+
+2026-08-03T11:12:27.383+05:30  WARN 8008 --- [pulse] [nio-8080-exec-4] .m.m.a.ExceptionHandlerExceptionResolver : Resolved [org.springframework.web.servlet.resource.NoResourceFoundException: No static resource  for request '/'.]
+2026-08-03T11:12:39.286+05:30 DEBUG 8008 --- [pulse] [io-8080-exec-10] o.s.data.mongodb.core.MongoTemplate      : find using query: {} fields: Document{{}} sort: null for class: class com.sarvaksh.pulse.model.Device in collection: devices
+2026-08-03T11:12:39.288+05:30 DEBUG 8008 --- [pulse] [nio-8080-exec-8] o.s.d.m.r.query.MongoQueryCreator        : Created query Query: {}, Fields: {}, Sort: { "timestamp" : -1}
+2026-08-03T11:12:39.288+05:30 DEBUG 8008 --- [pulse] [nio-8080-exec-6] o.s.data.mongodb.core.MongoTemplate      : find using query: {} fields: Document{{}} sort: null for class: class com.sarvaksh.pulse.model.TunnelDefinition in collection: tunnel_definitions
+2026-08-03T11:12:39.288+05:30 DEBUG 8008 --- [pulse] [nio-8080-exec-9] o.s.data.mongodb.core.MongoTemplate      : find using query: {} fields: Document{{}} sort: null for class: class com.sarvaksh.pulse.model.CameraDefinition in collection: camera_definitions
+2026-08-03T11:12:39.288+05:30 DEBUG 8008 --- [pulse] [nio-8080-exec-8] o.s.data.mongodb.core.MongoTemplate      : find using query: {} fields: Document{{}} sort: { "timestamp" : -1} for class: class com.sarvaksh.pulse.model.ZoneEvent in collection: zone_events
+2026-08-03T11:12:39.288+05:30 DEBUG 8008 --- [pulse] [nio-8080-exec-7] o.s.data.mongodb.core.MongoTemplate      : find using query: {} fields: Document{{}} sort: null for class: class com.sarvaksh.pulse.model.CameraSensor in collection: camera_sensors
+2026-08-03T11:12:39.295+05:30 DEBUG 8008 --- [pulse] [nio-8080-exec-1] o.s.data.mongodb.core.MongoTemplate      : find using query: {} fields: Document{{}} sort: null for class: class com.sarvaksh.pulse.model.ZoneDefinition in collection: zone_definitions
+2026-08-03T11:12:39.298+05:30 DEBUG 8008 --- [pulse] [nio-8080-exec-5] o.s.d.m.r.query.MongoQueryCreator        : Created query Query: { "acknowledged" : false}, Fields: {}, Sort: { "timestamp" : -1}
+2026-08-03T11:12:39.298+05:30 DEBUG 8008 --- [pulse] [nio-8080-exec-3] o.s.d.m.r.query.MongoQueryCreator        : Created query Query: {}, Fields: {}, Sort: { "timestamp" : -1}
+2026-08-03T11:12:39.298+05:30 DEBUG 8008 --- [pulse] [nio-8080-exec-5] o.s.data.mongodb.core.MongoTemplate      : find using query: { "acknowledged" : false} fields: Document{{}} sort: { "timestamp" : -1} for class: class com.sarvaksh.pulse.model.Alert in collection: alerts
+2026-08-03T11:12:39.298+05:30 DEBUG 8008 --- [pulse] [nio-8080-exec-3] o.s.data.mongodb.core.MongoTemplate      : find using query: {} fields: Document{{}} sort: { "timestamp" : -1} for class: class com.sarvaksh.pulse.model.ZoneEvent in collection: zone_events
+2026-08-03T11:17:53.502+05:30  INFO 8008 --- [pulse] [ionShutdownHook] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-08-03T11:17:53.504+05:30  INFO 8008 --- [pulse] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-08-03T11:17:53.506+05:30  INFO 8008 --- [pulse] [ionShutdownHook] o.s.m.s.b.SimpleBrokerMessageHandler     : Stopping...
+2026-08-03T11:17:53.507+05:30  INFO 8008 --- [pulse] [ionShutdownHook] o.s.m.s.b.SimpleBrokerMessageHandler     : BrokerAvailabilityEvent[available=false, SimpleBrokerMessageHandler [org.springframework.messaging.simp.broker.DefaultSubscriptionRegistry@dc43b4f]]
+2026-08-03T11:17:53.507+05:30  INFO 8008 --- [pulse] [ionShutdownHook] o.s.m.s.b.SimpleBrokerMessageHandler     : Stopped.
+2026-08-03T11:17:53.510+05:30  WARN 8008 --- [pulse] [ionShutdownHook] o.s.b.f.support.DisposableBeanAdapter    : Invocation of close method failed on bean with name 'mqttClient': Connect already in progress (32110)
+2026-08-03T11:17:53.510+05:30  INFO 8008 --- [pulse] [ionShutdownHook] c.sarvaksh.pulse.rtsp.RtspRelayService   : Shutting down UDP relay service...

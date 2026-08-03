@@ -1,0 +1,16 @@
+2026/08/03 10:59:50 INF MediaMTX v1.19.3, linux, amd64
+2026/08/03 10:59:50 WAR configuration file not found (looked in /home/sarvakshnib2/Documents/pulse (2)/pulse/rtsp-simple-server.yml, /home/sarvakshnib2/Documents/pulse (2)/pulse/mediamtx.yml), using an empty configuration
+2026/08/03 10:59:50 INF [RTSP] started with listeners on :8554 (TCP/RTSP), :8000 (UDP/RTP), :8001 (UDP/RTCP)
+2026/08/03 10:59:50 INF [RTMP] started with listener on :1935 (TCP/RTMP)
+2026/08/03 10:59:50 INF [HLS] started with listener on :8888 (TCP/HTTP)
+2026/08/03 10:59:50 INF [WebRTC] started with listeners on :8889 (TCP/HTTP), :8189 (UDP/ICE)
+2026/08/03 10:59:50 INF [SRT] started with listener on :8890 (UDP/SRT)
+2026/08/03 10:59:50 INF [MoQ] started with listeners on :8892 (TCP/HTTP2), :8892 (UDP/HTTP3)
+2026/08/03 11:17:53 INF shutting down gracefully
+2026/08/03 11:17:53 INF [SRT] closing
+2026/08/03 11:17:53 INF [MoQ] closing
+2026/08/03 11:17:53 INF [WebRTC] closing
+2026/08/03 11:17:53 INF [HLS] closing
+2026/08/03 11:17:53 INF [RTMP] closing
+2026/08/03 11:17:53 INF [RTSP] closing
+2026/08/03 11:17:53 INF waiting for running hooks

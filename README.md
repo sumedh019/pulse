@@ -2,10 +2,10 @@
 
 **Developed by:** Sarvaksh Communications Technologies  
 **Purpose:** Real-time monitoring of mining personnel safety via wearable sensors and IP cameras  
-**Stack:** Java 17 + Spring Boot · MongoDB · React 18 · MQTT · WebRTC
+**Stack:** Java 21 + Spring Boot · MongoDB · React 18 · MQTT · WebRTC
 
 Download the following prerequisites:
-- Java 17 : https://adoptium.net/
+- Java 21 : https://adoptium.net/
 - Maven 3.8 : https://maven.apache.org/download.cgi
 - Node.js 18 : https://nodejs.org/
 - MongoDB 6.0 : https://www.mongodb.com/try/download/community

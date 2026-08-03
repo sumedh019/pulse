@@ -13,8 +13,28 @@ export default function DevicesPage({ subscribeToDevice }) {
 }
 
 const styles = {
-    page: { display: 'flex', flexDirection: 'column', gap: '14px' },
-    header: { display: 'flex', flexDirection: 'column', gap: '3px' },
-    title: { fontSize: '17px', fontWeight: 700, color: '#f1f5f9' },
-    sub:   { fontSize: '12px', color: '#475569' },
+    page: {
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '14px',
+    },
+
+    header: {
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '4px',
+        marginBottom: '4px',
+    },
+
+    title: {
+        fontSize: '22px',
+        fontWeight: 700,
+        color: '#111827',
+        letterSpacing: '-0.02em',
+    },
+
+    sub: {
+        fontSize: '13px',
+        color: '#6B7280',
+    },
 }

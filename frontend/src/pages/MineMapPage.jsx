@@ -21,8 +21,27 @@ export default function MineMapPage({ subscribeToDevice }) {
 }
 
 const styles = {
-    page:   { display: 'flex', flexDirection: 'column', gap: '16px' },
-    header: { display: 'flex', flexDirection: 'column', gap: '4px' },
-    title:  { fontSize: '18px', fontWeight: 700, color: '#f1f5f9' },
-    sub:    { fontSize: '12px', color: '#475569' },
+    page: {
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '22px',
+    },
+
+    header: {
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '6px',
+    },
+
+    title: {
+        fontSize: '22px',
+        fontWeight: 700,
+        color: '#111827',
+        lineHeight: 1.2,
+    },
+
+    sub: {
+        fontSize: '13px',
+        color: '#6B7280',
+    },
 }

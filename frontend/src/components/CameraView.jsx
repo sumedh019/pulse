@@ -61,7 +61,7 @@ function SensorBox({ cameraId }) {
                     {readings.map(({ label, value, warn }) => (
                         <div key={label} style={sensorStyles.reading}>
                             <span style={sensorStyles.label}>{label}</span>
-                            <span style={{ ...sensorStyles.value, color: warn ? '#f97316' : '#00d4aa' }}>
+                            <span style={{ ...sensorStyles.value, color: warn ? '#D97706' : '#10B981' }}>
                                 {value}
                             </span>
                         </div>
@@ -169,7 +169,7 @@ export default function CameraView({ initialCameraId }) {
     if (cameras.length === 0) {
         return (
             <div style={{ ...styles.wrapper, padding: '48px', textAlign: 'center' }}>
-                <span style={{ color: '#334155', fontSize: '13px' }}>
+                <span style={{ color: '#6B7280', fontSize: '13px' }}>
                     No cameras defined — add cameras via Edit Layout on the Mine Map page.
                 </span>
             </div>
@@ -196,11 +196,13 @@ export default function CameraView({ initialCameraId }) {
                             onClick={() => setSelectedId(cam.id)}
                         >
                             <span style={{
-                                width: '6px', height: '6px', borderRadius: '50%',
-                                background: active ? '#00d4aa' : '#1a2035',
-                                boxShadow: active ? '0 0 6px #00d4aa' : 'none',
+                                width: '6px',
+                                height: '6px',
+                                borderRadius: '50%',
+                                background: active ? '#10B981' : '#D1D5DB',
+                                boxShadow: active ? '0 0 6px #10B98166' : 'none',
                                 flexShrink: 0,
-                            }} />
+}} />
                             <span>{cam.id}</span>
                             <span style={styles.stripZone}>Zone {cam.zoneId}</span>
                         </button>
@@ -240,65 +242,69 @@ export default function CameraView({ initialCameraId }) {
 
 const styles = {
     wrapper: {
-        background: '#0d1225',
-        border: '1px solid #1a2035',
-        borderRadius: '10px',
-        overflow: 'hidden',
-        display: 'flex',
-        flexDirection: 'column',
-    },
+    background: '#FFFFFF',
+    border: '1px solid #E5E7EB',
+    borderRadius: '10px',
+    overflow: 'hidden',
+    display: 'flex',
+    flexDirection: 'column',
+},
     strip: {
-        display: 'flex',
-        borderBottom: '1px solid #1a2035',
-        background: '#080d1a',
-        overflowX: 'auto',
-    },
+    display: 'flex',
+    borderBottom: '1px solid #E5E7EB',
+    background: '#F9FAFB',
+    overflowX: 'auto',
+},
     stripBtn: {
-        display: 'flex',
-        alignItems: 'center',
-        gap: '7px',
-        padding: '10px 16px',
-        background: 'none',
-        border: 'none',
-        borderRight: '1px solid #1a2035',
-        color: '#475569',
-        fontSize: '12px',
-        cursor: 'pointer',
-        whiteSpace: 'nowrap',
-        transition: 'background 0.15s, color 0.15s',
-    },
-    stripBtnActive: {
-        background: '#0d1225',
-        color: '#e2e8f0',
-        borderBottom: '2px solid #00d4aa',
-    },
+    display: 'flex',
+    alignItems: 'center',
+    gap: '7px',
+    padding: '10px 16px',
+    background: 'none',
+    border: 'none',
+    borderRight: '1px solid #E5E7EB',
+    color: '#6B7280',
+    fontSize: '12px',
+    cursor: 'pointer',
+    whiteSpace: 'nowrap',
+    transition: 'background 0.15s, color 0.15s',
+},
     stripZone: { fontSize: '11px', color: '#334155' },
-    main: {
-        display: 'flex',
-        gap: '1px',
-        background: '#1a2035',
-        minHeight: '340px',
-    },
+   main: {
+    display: 'flex',
+    gap: '1px',
+    background: '#E5E7EB',
+    minHeight: '340px',
+},
     videoCol: {
-        flex: 2,
-        display: 'flex',
-        flexDirection: 'column',
-        background: '#0d1225',
-    },
+    flex: 2,
+    display: 'flex',
+    flexDirection: 'column',
+    background: '#FFFFFF',
+},
     videoHeader: {
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        padding: '12px 16px',
-        borderBottom: '1px solid #1a2035',
-    },
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: '12px 16px',
+    borderBottom: '1px solid #E5E7EB',
+},
     videoHeaderLeft: {
         display: 'flex',
         flexDirection: 'column',
         gap: '2px',
     },
-    camTitle: { fontSize: '14px', fontWeight: 700, color: '#f1f5f9', fontFamily: 'monospace' },
-    camZone:  { fontSize: '11px', color: '#475569', fontFamily: 'monospace' },
+    camTitle: {
+    fontSize: '14px',
+    fontWeight: 700,
+    color: '#111827',
+    fontFamily: 'monospace',
+},
+    camZone: {
+    fontSize: '11px',
+    color: '#6B7280',
+    fontFamily: 'monospace',
+},
     relayBtn: {
         border: '1px solid',
         borderRadius: '8px',
@@ -310,60 +316,96 @@ const styles = {
         transition: 'opacity 0.15s',
     },
     relayBtnStart: {
-        background: '#00d4aa12',
-        borderColor: '#00d4aa40',
-        color: '#00d4aa',
-    },
+    background: '#DBEAFE',
+    borderColor: '#60A5FA',
+    color: '#2563EB',
+},
     relayBtnStop: {
-        background: '#ef444412',
-        borderColor: '#ef444440',
-        color: '#ef4444',
-    },
+    background: '#FEE2E2',
+    borderColor: '#FCA5A5',
+    color: '#DC2626',
+},
     sensorCol: {
-        flex: 1,
-        background: '#0d1225',
-        display: 'flex',
-        flexDirection: 'column',
-    },
+    flex: 1,
+    background: '#FFFFFF',
+    display: 'flex',
+    flexDirection: 'column',
+},
 }
 
 const videoStyles = {
     wrapper: {
-        flex: 1,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        minHeight: '280px',
-        background: '#080d1a',
-    },
+    flex: 1,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: '280px',
+    background: '#F3F4F6',
+},
     offline: {
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
         gap: '6px',
     },
-    offlineIcon:  { fontSize: '36px', color: '#1a2035', marginBottom: '4px' },
-    offlineLabel: { fontSize: '13px', fontWeight: 500, color: '#334155' },
-    offlineHint:  { fontSize: '11px', color: '#1a2035', fontFamily: 'monospace' },
+    offlineIcon: {
+    fontSize: '36px',
+    color: '#9CA3AF',
+    marginBottom: '4px',
+},
+    offlineLabel: {
+    fontSize: '13px',
+    fontWeight: 500,
+    color: '#6B7280',
+},
+    offlineHint: {
+    fontSize: '11px',
+    color: '#9CA3AF',
+    fontFamily: 'monospace',
+},
 }
 
 const sensorStyles = {
     box:    { padding: '18px', display: 'flex', flexDirection: 'column', gap: '14px', flex: 1 },
     header: { display: 'flex', justifyContent: 'space-between', alignItems: 'center' },
-    title:  { fontSize: '10px', fontWeight: 600, color: '#475569', letterSpacing: '0.1em', textTransform: 'uppercase' },
-    zone:   { fontSize: '10px', color: '#334155', fontFamily: 'monospace' },
+    title: {
+    fontSize: '10px',
+    fontWeight: 600,
+    color: '#6B7280',
+    letterSpacing: '0.1em',
+    textTransform: 'uppercase',
+},
+    zone: {
+    fontSize: '10px',
+    color: '#6B7280',
+    fontFamily: 'monospace',
+},
     grid:   { display: 'flex', flexDirection: 'column', gap: '8px' },
     reading: {
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        padding: '10px 12px',
-        background: '#080d1a',
-        borderRadius: '8px',
-        border: '1px solid #1a2035',
-    },
-    label: { fontSize: '12px', fontWeight: 500, color: '#475569' },
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: '10px 12px',
+    background: '#F9FAFB',
+    borderRadius: '8px',
+    border: '1px solid #E5E7EB',
+},
+    label: {
+    fontSize: '12px',
+    fontWeight: 500,
+    color: '#6B7280',
+},
     value: { fontSize: '14px', fontWeight: 700, fontFamily: 'monospace' },
-    ts:    { fontSize: '10px', color: '#334155', fontFamily: 'monospace', textAlign: 'right' },
-    empty: { fontSize: '12px', color: '#334155', textAlign: 'center', padding: '24px 0' },
+    ts: {
+    fontSize: '10px',
+    color: '#6B7280',
+    fontFamily: 'monospace',
+    textAlign: 'right',
+},
+    empty: {
+    fontSize: '12px',
+    color: '#6B7280',
+    textAlign: 'center',
+    padding: '24px 0',
+},
 }

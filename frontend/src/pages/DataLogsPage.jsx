@@ -110,6 +110,9 @@ export default function DataLogsPage({ subscribeToStream }) {
     useEffect(() => {
         if (!subscribeToStream) return
         const unsub = subscribeToStream((event) => {
+
+            console.log("[LOGS] Event:", event);
+
             addRow(event, ++seqRef.current)
         })
         return unsub
@@ -276,7 +279,7 @@ export default function DataLogsPage({ subscribeToStream }) {
                                 return (
                                     <div key={r._key} style={{
                                         ...styles.row,
-                                        background: i % 2 === 0 ? '#0d1117' : '#080c12',
+                                        background: i % 2 === 0 ? '#FFFFFF' : '#F8FAFC',
                                     }}>
                                         <span style={{ ...styles.td, ...styles.mono, color: '#334155', fontSize: '10px' }}>
                                             {r.timestamp
@@ -390,157 +393,309 @@ function GenericSensorRow({ reading, onClick }) {
 const GRID = '1fr 1.1fr 1.4fr 1fr repeat(7, 0.85fr) 1.8fr'
 
 const styles = {
-    page:    { display: 'flex', flexDirection: 'column', gap: '14px' },
-    header:  { display: 'flex', flexDirection: 'column', gap: '3px' },
-    title:   { fontSize: '17px', fontWeight: 700, color: '#f1f5f9' },
-    sub:     { fontSize: '12px', color: '#475569' },
-    tabBar:  { display: 'flex', gap: '2px', borderBottom: '1px solid #1e2530' },
+    page: {
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '22px',
+    },
+
+    header: {
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '6px',
+    },
+
+    title: {
+        fontSize: '22px',
+        fontWeight: 700,
+        color: '#111827',
+    },
+
+    sub: {
+        fontSize: '13px',
+        color: '#6B7280',
+    },
+
+    tabBar: {
+        display: 'flex',
+        gap: '20px',
+        borderBottom: '1px solid #E2E8F0',
+    },
+
     tab: {
         display: 'flex',
         alignItems: 'center',
-        gap: '6px',
-        padding: '8px 16px',
-        background: 'none',
+        gap: '8px',
+        padding: '12px 2px',
+        background: 'transparent',
         border: 'none',
         borderBottom: '2px solid transparent',
-        color: '#475569',
-        fontSize: '12px',
-        fontFamily: 'monospace',
+        color: '#64748B',
         cursor: 'pointer',
-        marginBottom: '-1px',
+        fontSize: '14px',
+        fontWeight: 600,
     },
-    tabActive: { color: '#f1f5f9', borderBottomColor: '#3b82f6' },
+
+    tabActive: {
+        color: '#2563EB',
+        borderBottomColor: '#2563EB',
+    },
+
     badge: {
-        background: '#1e3a5f',
-        color: '#60a5fa',
-        fontSize: '10px',
+        background: '#DBEAFE',
+        color: '#2563EB',
+        padding: '2px 8px',
+        borderRadius: '999px',
+        fontSize: '11px',
         fontWeight: 700,
-        padding: '1px 6px',
-        borderRadius: '10px',
-        fontFamily: 'monospace',
-        fontVariantNumeric: 'tabular-nums',
     },
+
     filterBar: {
         display: 'flex',
-        alignItems: 'flex-end',
-        gap: '14px',
-        padding: '13px 16px',
-        background: '#0d1225',
-        border: '1px solid #1a2035',
-        borderRadius: '8px',
         flexWrap: 'wrap',
-    },
-    filterGroup:  { display: 'flex', flexDirection: 'column', gap: '5px' },
-    filterLabel: {
-        fontSize: '10px',
-        fontWeight: 600,
-        color: '#334155',
-        letterSpacing: '0.08em',
-        fontFamily: 'monospace',
-    },
-    dateInput: {
-        background: '#080d1a',
-        border: '1px solid #1a2035',
-        borderRadius: '6px',
-        color: '#e2e8f0',
-        fontSize: '12px',
-        padding: '6px 10px',
-        fontFamily: 'monospace',
-        outline: 'none',
-        colorScheme: 'dark',
-    },
-    selectInput: {
-        background: '#080d1a',
-        border: '1px solid #1a2035',
-        borderRadius: '6px',
-        color: '#e2e8f0',
-        fontSize: '12px',
-        padding: '6px 10px',
-        fontFamily: 'monospace',
-        outline: 'none',
-        colorScheme: 'dark',
-        minWidth: '160px',
-    },
-    filterActions: {
-        display: 'flex',
-        gap: '8px',
         alignItems: 'flex-end',
-        marginLeft: 'auto',
+        gap: '16px',
+        padding: '18px',
+        background: '#FFFFFF',
+        border: '1px solid #E2E8F0',
+        borderRadius: '14px',
+        boxShadow: '0 1px 3px rgba(15,23,42,0.08)',
     },
+
+    filterGroup: {
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '6px',
+    },
+
+    filterLabel: {
+        fontSize: '11px',
+        fontWeight: 600,
+        color: '#64748B',
+        letterSpacing: '.08em',
+    },
+
+    dateInput: {
+        padding: '10px 12px',
+        borderRadius: '8px',
+        border: '1px solid #CBD5E1',
+        background: '#FFFFFF',
+        color: '#111827',
+        fontSize: '13px',
+        outline: 'none',
+    },
+
+    selectInput: {
+        minWidth: '170px',
+        padding: '10px 12px',
+        borderRadius: '8px',
+        border: '1px solid #CBD5E1',
+        background: '#FFFFFF',
+        color: '#111827',
+        fontSize: '13px',
+        outline: 'none',
+        appearance: 'none',
+        WebkitAppearance: 'none',
+        MozAppearance: 'none',
+    },
+
+    filterActions: {
+        marginLeft: 'auto',
+        display: 'flex',
+        gap: '10px',
+        alignItems: 'flex-end',
+    },
+
     btn: {
-        padding: '6px 14px',
-        borderRadius: '6px',
-        border: 'none',
-        fontSize: '12px',
-        fontFamily: 'monospace',
+        padding: '10px 16px',
+        borderRadius: '8px',
+        fontSize: '13px',
         fontWeight: 600,
         cursor: 'pointer',
-        transition: 'opacity 0.15s',
     },
-    exportBtn:   { display: 'flex', alignItems: 'center', gap: '6px' },
-    btnPrimary:  { background: '#00d4aa22', color: '#00d4aa', border: '1px solid #00d4aa44' },
-    btnGhost:    { background: '#1a203544', color: '#475569', border: '1px solid #1a2035' },
-    btnExport:   { background: '#6366f122', color: '#6366f1', border: '1px solid #6366f144' },
-    btnDisabled: { background: '#1a2035', color: '#334155', border: '1px solid #1a2035', cursor: 'not-allowed', opacity: 0.5 },
+
+    exportBtn: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: '6px',
+    },
+
+    btnPrimary: {
+        background: '#2563EB',
+        color: '#FFFFFF',
+        border: '1px solid #2563EB',
+    },
+
+    btnGhost: {
+        background: '#FFFFFF',
+        color: '#475569',
+        border: '1px solid #CBD5E1',
+    },
+
+    btnExport: {
+        background: '#EFF6FF',
+        color: '#2563EB',
+        border: '1px solid #BFDBFE',
+    },
+
+    btnDisabled: {
+        background: '#F1F5F9',
+        color: '#94A3B8',
+        border: '1px solid #E2E8F0',
+        cursor: 'not-allowed',
+    },
+
     wrapper: {
-        background: '#0d1117',
-        border: '1px solid #1e2530',
-        borderRadius: '6px',
+        background: '#FFFFFF',
+        border: '1px solid #E2E8F0',
+        borderRadius: '14px',
         overflow: 'hidden',
+        boxShadow: '0 1px 3px rgba(15,23,42,0.08)',
     },
-    tableBody:   { maxHeight: '560px', overflowY: 'auto' },
+
     tableHeader: {
         display: 'grid',
         gridTemplateColumns: GRID,
-        padding: '8px 16px',
-        borderBottom: '1px solid #1e2530',
-        background: '#080c12',
+        padding: '14px 18px',
+        background: '#F8FAFC',
+        borderBottom: '1px solid #E2E8F0',
     },
-    th:   { fontSize: '10px', fontWeight: 600, color: '#334155', letterSpacing: '0.07em', textTransform: 'uppercase', fontFamily: 'monospace' },
-    row:  { display: 'grid', gridTemplateColumns: GRID, padding: '7px 16px', borderBottom: '1px solid #0d1520', alignItems: 'center' },
-    td:   { fontSize: '12px', color: '#94a3b8', fontVariantNumeric: 'tabular-nums' },
-    mono: { fontFamily: 'monospace' },
-    typePill: {
-        fontSize: '9px',
+
+    tableBody: {
+        maxHeight: '560px',
+        overflowY: 'auto',
+    },
+
+    th: {
+        fontSize: '11px',
         fontWeight: 700,
-        letterSpacing: '0.06em',
-        borderRadius: '20px',
-        padding: '2px 8px',
+        color: '#64748B',
+        textTransform: 'uppercase',
+        letterSpacing: '.06em',
+    },
+
+    row: {
+        display: 'grid',
+        gridTemplateColumns: GRID,
+        padding: '14px 18px',
+        borderBottom: '1px solid #F1F5F9',
+        alignItems: 'center',
+    },
+
+    td: {
+        fontSize: '13px',
+        color: '#475569',
+    },
+
+    mono: {
         fontFamily: 'monospace',
     },
-    empty:  { padding: '24px', textAlign: 'center', fontSize: '12px', color: '#334155', fontFamily: 'monospace' },
-    gsHint: { padding: '8px 16px', fontSize: '10px', color: '#334155', fontFamily: 'monospace', borderBottom: '1px solid #0d1520', background: '#080c12' },
+
+    typePill: {
+        padding: '4px 10px',
+        borderRadius: '999px',
+        fontSize: '10px',
+        fontWeight: 700,
+    },
+
+    empty: {
+        padding: '50px',
+        textAlign: 'center',
+        color: '#94A3B8',
+        fontSize: '14px',
+    },
+
+    gsHint: {
+        padding: '14px 18px',
+        background: '#F8FAFC',
+        borderBottom: '1px solid #E2E8F0',
+        color: '#64748B',
+        fontSize: '12px',
+    },
 }
 
 const gsStyles = {
     row: {
         display: 'flex',
-        gap: '16px',
-        padding: '12px 16px',
-        borderBottom: '1px solid #0d1520',
         alignItems: 'center',
+        gap: '18px',
+        padding: '16px 18px',
+        borderBottom: '1px solid #F1F5F9',
         cursor: 'pointer',
-        transition: 'background 0.15s',
+        background: '#FFFFFF',
     },
-    meta:     { display: 'flex', flexDirection: 'column', gap: '3px', minWidth: '140px' },
-    deviceId: { fontSize: '12px', fontWeight: 700, color: '#cbd5e1', fontFamily: 'monospace' },
-    type:     { fontSize: '10px', fontWeight: 600, color: '#00d4aa', fontFamily: 'monospace', letterSpacing: '0.08em' },
-    zone:     { fontSize: '10px', color: '#475569', fontFamily: 'monospace' },
-    ts:       { fontSize: '10px', color: '#334155', fontFamily: 'monospace' },
-    readings: { display: 'flex', flexWrap: 'wrap', gap: '8px', flex: 1 },
+
+    meta: {
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '4px',
+        minWidth: '170px',
+    },
+
+    deviceId: {
+        fontSize: '14px',
+        fontWeight: 700,
+        color: '#111827',
+        fontFamily: 'monospace',
+    },
+
+    type: {
+        fontSize: '11px',
+        fontWeight: 700,
+        color: '#2563EB',
+        letterSpacing: '.08em',
+    },
+
+    zone: {
+        fontSize: '12px',
+        color: '#64748B',
+    },
+
+    ts: {
+        fontSize: '11px',
+        color: '#94A3B8',
+    },
+
+    readings: {
+        display: 'flex',
+        flexWrap: 'wrap',
+        gap: '10px',
+        flex: 1,
+    },
+
     chip: {
         display: 'flex',
         flexDirection: 'column',
+        gap: '4px',
         alignItems: 'center',
-        gap: '2px',
-        padding: '6px 10px',
-        background: '#080c12',
-        border: '1px solid #1e2530',
-        borderRadius: '4px',
-        minWidth: '80px',
+        padding: '8px 12px',
+        background: '#F8FAFC',
+        border: '1px solid #E2E8F0',
+        borderRadius: '8px',
+        minWidth: '90px',
     },
-    chipLabel:  { fontSize: '9px', fontWeight: 600, color: '#475569', letterSpacing: '0.08em', fontFamily: 'monospace' },
-    chipValue:  { fontSize: '14px', fontWeight: 700, color: '#94a3b8', fontFamily: 'monospace', fontVariantNumeric: 'tabular-nums' },
-    noReadings: { fontSize: '11px', color: '#334155', fontFamily: 'monospace' },
-    arrow:      { color: '#334155', paddingLeft: '8px', display: 'flex', alignItems: 'center' },
+
+    chipLabel: {
+        fontSize: '10px',
+        color: '#64748B',
+        fontWeight: 600,
+    },
+
+    chipValue: {
+        fontSize: '15px',
+        fontWeight: 700,
+        color: '#111827',
+        fontFamily: 'monospace',
+    },
+
+    noReadings: {
+        color: '#94A3B8',
+        fontSize: '13px',
+    },
+
+    arrow: {
+        color: '#94A3B8',
+        display: 'flex',
+        alignItems: 'center',
+    },
 }

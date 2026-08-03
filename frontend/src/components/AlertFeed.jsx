@@ -1,25 +1,47 @@
-import { useMemo } from 'react'
 import { Check } from 'lucide-react'
 import useAlertStore from '../store/alertStore'
 
 const SEVERITY_STYLES = {
-    CRITICAL: { color: '#ef4444', bg: '#ef444408', border: '#ef444430', pill: '#ef444420', label: 'CRITICAL' },
-    WARNING:  { color: '#f97316', bg: '#f9731608', border: '#f9731630', pill: '#f9731620', label: 'WARNING'  },
-    INFO:     { color: '#00d4aa', bg: '#00d4aa08', border: '#00d4aa30', pill: '#00d4aa20', label: 'INFO'     },
+    CRITICAL: {
+        color: '#DC2626',
+        bg: '#FEE2E2',
+        border: '#FCA5A5',
+        pill: '#FECACA',
+        label: 'CRITICAL',
+    },
+    WARNING: {
+        color: '#D97706',
+        bg: '#FEF3C7',
+        border: '#FCD34D',
+        pill: '#FDE68A',
+        label: 'WARNING',
+    },
+    INFO: {
+        color: '#2563EB',
+        bg: '#DBEAFE',
+        border: '#93C5FD',
+        pill: '#BFDBFE',
+        label: 'INFO',
+    },
 }
 
 function timeAgo(ts) {
     const diff = Math.floor((Date.now() - new Date(ts)) / 1000)
-    if (diff < 60)   return `${diff}s ago`
+
+    if (diff < 60) return `${diff}s ago`
     if (diff < 3600) return `${Math.floor(diff / 60)}m ago`
+
     return `${Math.floor(diff / 3600)}h ago`
 }
 
-// alertsProp / onAckProp optional — Overview uses store directly, AlertsPage passes filtered list
-export default function AlertFeed({ alerts: alertsProp, onAck: onAckProp, title = 'Active Alerts' }) {
-    const storeAlerts  = useAlertStore((s) => s.alerts)
-    const storeAck     = useAlertStore((s) => s.ackAlert)
-    const loading      = useAlertStore((s) => s.loading)
+export default function AlertFeed({
+    alerts: alertsProp,
+    onAck: onAckProp,
+    title = 'Active Alerts',
+}) {
+    const storeAlerts = useAlertStore((s) => s.alerts)
+    const storeAck = useAlertStore((s) => s.ackAlert)
+    const loading = useAlertStore((s) => s.loading)
 
     const alerts = alertsProp ?? storeAlerts
     const ackAlert = onAckProp ?? storeAck
@@ -27,50 +49,89 @@ export default function AlertFeed({ alerts: alertsProp, onAck: onAckProp, title 
     return (
         <div style={styles.wrapper}>
             <div style={styles.header}>
-                <span style={styles.title}>{title.toUpperCase()}</span>
+                <span style={styles.title}>
+                    {title.toUpperCase()}
+                </span>
+
                 {alerts.length > 0 && (
-                    <span style={styles.count}>{alerts.length}</span>
+                    <span style={styles.count}>
+                        {alerts.length}
+                    </span>
                 )}
             </div>
 
             <div style={styles.list}>
-                {loading && !alertsProp && <div style={styles.empty}>Loading...</div>}
+                {loading && !alertsProp && (
+                    <div style={styles.empty}>
+                        Loading...
+                    </div>
+                )}
+
                 {!loading && alerts.length === 0 && (
                     <div style={styles.empty}>
-                        <Check size={18} strokeWidth={2} style={{ color: '#00d4aa44' }} />
+                        <Check
+                            size={22}
+                            strokeWidth={2}
+                            style={{ color: '#10B981' }}
+                        />
                         <span>All clear</span>
                     </div>
                 )}
+
                 {alerts.map((alert) => {
-                    const sev = SEVERITY_STYLES[alert.severity] ?? SEVERITY_STYLES.INFO
+                    const sev =
+                        SEVERITY_STYLES[alert.severity] ??
+                        SEVERITY_STYLES.INFO
+
                     return (
-                        <div key={alert.id} style={{
-                            ...styles.row,
-                            background: sev.bg,
-                            borderLeft: `3px solid ${sev.color}`,
-                            borderBottom: `1px solid ${sev.border}`,
-                        }}>
+                        <div
+                            key={alert.id}
+                            style={{
+                                ...styles.row,
+                                background: sev.bg,
+                                borderLeft: `5px solid ${sev.color}`,
+                                borderBottom: `1px solid ${sev.border}`,
+                            }}
+                        >
                             <div style={styles.rowTop}>
-                                <span style={{
-                                    ...styles.pill,
-                                    color: sev.color,
-                                    background: sev.pill,
-                                    border: `1px solid ${sev.border}`,
-                                }}>
+                                <span
+                                    style={{
+                                        ...styles.pill,
+                                        color: sev.color,
+                                        background: sev.pill,
+                                        border: `1px solid ${sev.border}`,
+                                    }}
+                                >
                                     {sev.label}
                                 </span>
-                                <span style={styles.deviceId}>{alert.deviceId}</span>
+
+                                <span style={styles.deviceId}>
+                                    {alert.deviceId}
+                                </span>
+
                                 {alert.zone && (
-                                    <span style={styles.zone}>{alert.zone}</span>
+                                    <span style={styles.zone}>
+                                        {alert.zone}
+                                    </span>
                                 )}
+
                                 <span style={styles.time}>
-                                    {alert.timestamp ? timeAgo(alert.timestamp) : ''}
+                                    {alert.timestamp
+                                        ? timeAgo(alert.timestamp)
+                                        : ''}
                                 </span>
                             </div>
+
                             <div style={styles.rowBottom}>
-                                <span style={styles.message}>{alert.message}</span>
+                                <span style={styles.message}>
+                                    {alert.message}
+                                </span>
+
                                 {onAckProp !== null && (
-                                    <button style={styles.ackBtn} onClick={() => ackAlert(alert.id)}>
+                                    <button
+                                        style={styles.ackBtn}
+                                        onClick={() => ackAlert(alert.id)}
+                                    >
                                         ACK
                                     </button>
                                 )}
@@ -85,39 +146,48 @@ export default function AlertFeed({ alerts: alertsProp, onAck: onAckProp, title 
 
 const styles = {
     wrapper: {
-        background: '#0d1225',
-        border: '1px solid #1a2035',
-        borderRadius: '8px',
+        background: '#FFFFFF',
+        border: '1px solid #E5E7EB',
+        borderRadius: '12px',
         overflow: 'hidden',
         display: 'flex',
         flexDirection: 'column',
         height: '100%',
+        boxShadow: '0 2px 6px rgba(0,0,0,0.08)',
     },
+
     header: {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        padding: '11px 16px',
-        borderBottom: '1px solid #1a2035',
+        padding: '18px 20px',
+        borderBottom: '1px solid #E5E7EB',
+        background: '#F9FAFB',
         flexShrink: 0,
     },
+
     title: {
-        fontSize: '11.5px',
+        fontSize: '14px',
         fontWeight: 600,
-        color: '#475569',
-        letterSpacing: '0.08em',
+        color: '#1F2937',
+        letterSpacing: '0.05em',
         textTransform: 'uppercase',
     },
+
     count: {
-        fontSize: '11px',
+        minWidth: '28px',
+        height: '28px',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        fontSize: '12px',
         fontWeight: 700,
-        color: '#ef4444',
-        background: '#ef444415',
-        border: '1px solid #ef444430',
-        borderRadius: '12px',
-        padding: '1px 9px',
-        fontVariantNumeric: 'tabular-nums',
+        color: '#DC2626',
+        background: '#FEE2E2',
+        border: '1px solid #FCA5A5',
+        borderRadius: '999px',
     },
+
     list: {
         overflowY: 'auto',
         flex: 1,
@@ -125,79 +195,89 @@ const styles = {
         display: 'flex',
         flexDirection: 'column',
     },
+
     empty: {
-        padding: '32px',
+        padding: '48px',
         textAlign: 'center',
-        fontSize: '12px',
-        color: '#334155',
+        fontSize: '14px',
+        color: '#6B7280',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
-        gap: '8px',
+        gap: '12px',
     },
+
     row: {
-        padding: '10px 14px',
+        padding: '18px 20px',
         display: 'flex',
         flexDirection: 'column',
-        gap: '7px',
+        gap: '12px',
+        transition: 'background 0.2s ease',
     },
+
     rowTop: {
         display: 'flex',
         alignItems: 'center',
-        gap: '8px',
+        gap: '10px',
         flexWrap: 'wrap',
     },
+
     rowBottom: {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        gap: '8px',
+        gap: '12px',
     },
+
     pill: {
-        fontSize: '10px',
+        fontSize: '11px',
         fontWeight: 700,
-        letterSpacing: '0.06em',
-        borderRadius: '20px',
-        padding: '2px 8px',
-        flexShrink: 0,
+        letterSpacing: '0.05em',
+        borderRadius: '999px',
+        padding: '4px 10px',
     },
+
     deviceId: {
-        fontSize: '12px',
+        fontSize: '13px',
         fontWeight: 600,
-        color: '#94a3b8',
+        color: '#374151',
         fontFamily: 'monospace',
     },
+
     zone: {
-        fontSize: '10px',
-        color: '#475569',
-        background: '#ffffff08',
-        border: '1px solid #1a2035',
-        borderRadius: '4px',
-        padding: '1px 6px',
+        fontSize: '11px',
+        color: '#374151',
+        background: '#F3F4F6',
+        border: '1px solid #D1D5DB',
+        borderRadius: '6px',
+        padding: '3px 8px',
         fontFamily: 'monospace',
     },
+
     time: {
-        fontSize: '10px',
-        color: '#334155',
+        fontSize: '11px',
+        color: '#6B7280',
         marginLeft: 'auto',
         fontFamily: 'monospace',
     },
+
     message: {
-        fontSize: '12px',
-        color: '#94a3b8',
+        fontSize: '14px',
+        color: '#111827',
         flex: 1,
-        lineHeight: 1.5,
+        lineHeight: 1.6,
     },
+
     ackBtn: {
-        background: 'none',
-        border: '1px solid #1a2035',
-        color: '#475569',
-        fontSize: '10px',
-        fontWeight: 700,
-        letterSpacing: '0.08em',
+        background: '#2563EB',
+        color: '#FFFFFF',
+        border: 'none',
+        borderRadius: '8px',
+        padding: '8px 14px',
+        fontSize: '12px',
+        fontWeight: 600,
         cursor: 'pointer',
-        padding: '4px 10px',
-        borderRadius: '6px',
+        transition: 'background 0.2s ease',
         flexShrink: 0,
     },
 }

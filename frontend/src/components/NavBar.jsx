@@ -34,7 +34,14 @@ export default function NavBar() {
                             ...styles.link,
                             ...(isActive ? styles.linkActive : {})
                         })}
-                    >
+                        onMouseEnter={(e) => {
+                            if (!e.currentTarget.classList.contains('active')) {    
+                                e.currentTarget.style.background = '#F3F4F6'
+                            }
+                        }}
+                        onMouseLeave={(e) => {
+                            e.currentTarget.style.background = ''
+                        }}>
                         {label === 'Alerts' && criticalCount > 0 ? (
                             <span style={styles.alertLinkWrap}>
                                 Alerts
@@ -53,110 +60,120 @@ export default function NavBar() {
         </nav>
     )
 }
-
 const styles = {
     nav: {
         display: 'flex',
         alignItems: 'center',
-        gap: '0px',
-        height: '48px',
-        padding: '0 24px',
-        background: '#0d1225',
-        borderBottom: '1px solid #1a2035',
+        gap: 0,
+        height: '64px',
+        padding: '0 32px',
+        background: '#f0f0ddff',
+        borderBottom: '1px solid #E5E7EB',
         position: 'sticky',
         top: 0,
         zIndex: 100,
+        boxShadow: '0 2px 6px rgba(0,0,0,0.05)',
     },
+
     brand: {
         display: 'flex',
         alignItems: 'baseline',
         gap: '8px',
-        marginRight: '4px',
+        marginRight: '8px',
         flexShrink: 0,
     },
+
     brandName: {
-        fontSize: '14px',
+        fontSize: '18px',
         fontWeight: 800,
-        letterSpacing: '0.18em',
-        color: '#f1f5f9',
-        lineHeight: 1,
-    },
-    brandSub: {
-        fontSize: '9px',
-        fontWeight: 600,
-        color: '#475569',
         letterSpacing: '0.14em',
+        color: '#111827',
         lineHeight: 1,
     },
+
+    brandSub: {
+        fontSize: '10px',
+        fontWeight: 600,
+        color: '#6B7280',
+        letterSpacing: '0.12em',
+        lineHeight: 1,
+    },
+
     divider: {
         width: '1px',
-        height: '20px',
-        background: '#1a2035',
-        margin: '0 18px',
+        height: '28px',
+        background: '#E5E7EB',
+        margin: '0 24px',
         flexShrink: 0,
     },
+
     links: {
         display: 'flex',
         alignItems: 'center',
-        gap: '2px',
+        gap: '8px',
         flex: 1,
     },
+
     link: {
-        padding: '5px 12px',
-        fontSize: '12.5px',
+        padding: '10px 16px',
+        fontSize: '14px',
         fontWeight: 500,
-        color: '#64748b',
+        color: '#4B5563',
         textDecoration: 'none',
-        borderRadius: '6px',
-        letterSpacing: '0.01em',
-        transition: 'color 0.15s, background 0.15s',
+        borderRadius: '8px',
+        transition: 'all 0.2s ease',
     },
+
     linkActive: {
-        color: '#00d4aa',
-        background: '#00d4aa12',
+        background: '#EFF6FF',
+        color: '#2563EB',
+        fontWeight: 600,
     },
+
     alertLinkWrap: {
         display: 'flex',
         alignItems: 'center',
-        gap: '6px',
+        gap: '8px',
     },
+
     badge: {
         display: 'inline-flex',
         alignItems: 'center',
         justifyContent: 'center',
-        minWidth: '17px',
-        height: '17px',
-        padding: '0 5px',
-        fontSize: '10px',
+        minWidth: '18px',
+        height: '18px',
+        padding: '0 6px',
+        borderRadius: '999px',
+        background: '#EF4444',
+        color: '#FFFFFF',
+        fontSize: '11px',
         fontWeight: 700,
-        color: '#fff',
-        background: '#ef4444',
-        borderRadius: '9px',
         fontVariantNumeric: 'tabular-nums',
     },
+
     statusWrap: {
         display: 'flex',
         alignItems: 'center',
-        gap: '7px',
+        gap: '8px',
         marginLeft: 'auto',
-        flexShrink: 0,
-        padding: '5px 12px',
-        borderRadius: '20px',
-        background: '#00d4aa0e',
-        border: '1px solid #00d4aa22',
+        padding: '8px 14px',
+        background: '#ECFDF5',
+        border: '1px solid #A7F3D0',
+        borderRadius: '999px',
     },
+
     statusDot: {
-        width: '7px',
-        height: '7px',
+        width: '8px',
+        height: '8px',
         borderRadius: '50%',
-        background: '#00d4aa',
-        boxShadow: '0 0 8px #00d4aa',
+        background: '#10B981',
         animation: 'pulse 2s infinite',
     },
+
     statusText: {
-        fontSize: '11px',
-        fontWeight: 600,
-        letterSpacing: '0.12em',
-        color: '#00d4aa',
+        fontSize: '12px',
+        fontWeight: 700,
+        color: '#047857',
+        letterSpacing: '0.08em',
     },
 }

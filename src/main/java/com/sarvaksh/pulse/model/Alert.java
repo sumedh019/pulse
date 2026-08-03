@@ -19,3 +19,4 @@ public class Alert {
     private Boolean acknowledged;
     private String zone;
 }
+

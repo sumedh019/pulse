@@ -96,6 +96,7 @@ public class LayoutController {
             @Valid @RequestBody CameraDefinition camera) {
         return cameraRepo.findById(id).map(existing -> {
             existing.setZoneId(camera.getZoneId());
+            existing.setDeviceId(camera.getDeviceId());
             existing.setUdpPort(camera.getUdpPort());
             existing.setX(camera.getX());
             existing.setY(camera.getY());

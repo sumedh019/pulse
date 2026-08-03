@@ -24,4 +24,7 @@ public class CameraDefinition {
 
     @NotNull(message = "y coordinate is required")
     private Double y;
+
+    @NotBlank(message = "deviceId must not be blank")
+    private String deviceId;
 }

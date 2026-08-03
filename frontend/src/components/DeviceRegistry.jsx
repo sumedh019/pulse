@@ -77,12 +77,20 @@ export default function DeviceRegistry({ subscribeToDevice }) {
                                 onClick={() => setSelectedId(isSelected ? null : device.deviceId)}
                                 style={{
                                     ...styles.row,
+                                    // background: isSelected
+                                    //     ? '#0f1e3a'
+                                    //     : i % 2 === 0 ? '#0d1225' : '#0a0f1e',
+                                    // borderLeft: isSelected
+                                    //     ? '3px solid #00d4aa'
+                                    //     : '3px solid transparent',
                                     background: isSelected
-                                        ? '#0f1e3a'
-                                        : i % 2 === 0 ? '#0d1225' : '#0a0f1e',
+                                        ? '#EFF6FF'
+                                        : i % 2 === 0
+                                            ? '#FFFFFF'
+                                            : '#F9FAFB',
                                     borderLeft: isSelected
-                                        ? '3px solid #00d4aa'
-                                        : '3px solid transparent',
+                                        ? '4px solid #2563EB'
+                                        : '4px solid transparent',
                                     cursor: 'pointer',
                                 }}
                             >
@@ -198,251 +206,314 @@ export default function DeviceRegistry({ subscribeToDevice }) {
 }
 
 // ── Color helpers ────────────────────────────────────────
-function hrColor(v)   { if (v == null) return '#e2e8f0'; if (v < 40 || v > 120) return '#ef4444'; if (v > 100) return '#f97316'; return '#00d4aa' }
-function spo2Color(v) { if (v == null) return '#e2e8f0'; if (v < 90) return '#ef4444'; if (v < 95) return '#f97316'; return '#00d4aa' }
-function tempColor(v) { if (v == null) return '#e2e8f0'; if (v > 39.5) return '#f97316'; return '#e2e8f0' }
-function batteryColor(v) { if (v == null) return '#e2e8f0'; if (v < 20) return '#ef4444'; if (v < 40) return '#f97316'; return '#00d4aa' }
-function stressColor(s) { if (!s) return '#e2e8f0'; if (s === 'HIGH') return '#ef4444'; if (s === 'MEDIUM') return '#f97316'; return '#00d4aa' }
+function hrColor(v) {
+    if (v == null) return '#374151'
+    if (v < 40 || v > 120) return '#DC2626'
+    if (v > 100) return '#D97706'
+    return '#10B981'
+}
+
+function spo2Color(v) {
+    if (v == null) return '#374151'
+    if (v < 90) return '#DC2626'
+    if (v < 95) return '#D97706'
+    return '#10B981'
+}
+
+function tempColor(v) {
+    if (v == null) return '#374151'
+    if (v > 39.5) return '#D97706'
+    return '#374151'
+}
+
+function batteryColor(v) {
+    if (v == null) return '#374151'
+    if (v < 20) return '#DC2626'
+    if (v < 40) return '#D97706'
+    return '#10B981'
+}
+
+function stressColor(s) {
+    if (!s) return '#374151'
+    if (s === 'HIGH') return '#DC2626'
+    if (s === 'MEDIUM') return '#D97706'
+    return '#10B981'
+}
 
 // ── Styles ───────────────────────────────────────────────
 const styles = {
     outer: {
         display: 'flex',
-        gap: '14px',
+        gap: '20px',
         alignItems: 'flex-start',
     },
+
     listPanel: {
         flex: 1,
-        background: '#0d1225',
-        border: '1px solid #1a2035',
-        borderRadius: '8px',
+        background: '#FFFFFF',
+        border: '1px solid #E5E7EB',
+        borderRadius: '12px',
         overflow: 'hidden',
         display: 'flex',
         flexDirection: 'column',
         minWidth: 0,
+        boxShadow: '0 2px 6px rgba(0,0,0,0.08)',
     },
+
     header: {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        padding: '11px 16px',
-        borderBottom: '1px solid #1a2035',
+        padding: '18px 20px',
+        borderBottom: '1px solid #E5E7EB',
+        background: '#F9FAFB',
     },
+
     title: {
-        fontSize: '11.5px',
+        fontSize: '14px',
         fontWeight: 600,
-        color: '#475569',
-        letterSpacing: '0.08em',
+        color: '#111827',
+        letterSpacing: '0.05em',
         textTransform: 'uppercase',
     },
+
     count: {
-        fontSize: '11px',
-        color: '#334155',
+        fontSize: '12px',
+        color: '#6B7280',
         fontFamily: 'monospace',
         fontVariantNumeric: 'tabular-nums',
     },
+
     tableHeader: {
         display: 'grid',
         gridTemplateColumns: '2fr 1fr 1.5fr 1fr 1fr',
-        padding: '7px 16px',
-        borderBottom: '1px solid #1a2035',
-        background: '#080d1a',
+        padding: '12px 20px',
+        borderBottom: '1px solid #E5E7EB',
+        background: '#F3F4F6',
     },
+
     col: {
-        fontSize: '10px',
-        fontWeight: 600,
-        color: '#334155',
-        letterSpacing: '0.08em',
+        fontSize: '11px',
+        fontWeight: 700,
+        color: '#6B7280',
+        letterSpacing: '0.06em',
         textTransform: 'uppercase',
     },
+
     list: {
         overflowY: 'auto',
         display: 'flex',
         flexDirection: 'column',
     },
+
     empty: {
-        padding: '24px',
+        padding: '40px',
         textAlign: 'center',
-        fontSize: '12px',
-        color: '#334155',
-        fontFamily: 'monospace',
+        fontSize: '14px',
+        color: '#6B7280',
     },
+
     row: {
         display: 'grid',
         gridTemplateColumns: '2fr 1fr 1.5fr 1fr 1fr',
         alignItems: 'center',
-        padding: '8px 16px',
-        borderBottom: '1px solid #1a203520',
-        transition: 'background 0.15s',
+        padding: '14px 20px',
+        borderBottom: '1px solid #F3F4F6',
+        transition: 'all .2s ease',
     },
+
     cell: {
         display: 'flex',
         alignItems: 'center',
-        gap: '6px',
+        gap: '8px',
     },
+
     deviceId: {
         fontFamily: 'monospace',
         fontWeight: 600,
-        color: '#e2e8f0',
-        fontSize: '12px',
+        color: '#111827',
+        fontSize: '13px',
     },
+
     statusDot: {
-        width: '7px',
-        height: '7px',
+        width: '8px',
+        height: '8px',
         borderRadius: '50%',
         flexShrink: 0,
     },
 
     // ── Detail panel ──
     detailPanel: {
-        width: '300px',
+        width: '320px',
         flexShrink: 0,
-        background: '#0d1225',
-        border: '1px solid #1a2035',
-        borderRadius: '8px',
-        padding: '16px',
+        background: '#FFFFFF',
+        border: '1px solid #E5E7EB',
+        borderRadius: '12px',
+        padding: '20px',
         display: 'flex',
         flexDirection: 'column',
-        gap: '13px',
+        gap: '16px',
+        boxShadow: '0 2px 6px rgba(0,0,0,0.08)',
     },
+
     detailHeader: {
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'flex-start',
     },
+
     detailId: {
         fontFamily: 'monospace',
         fontWeight: 700,
-        color: '#e2e8f0',
-        fontSize: '14px',
+        color: '#111827',
+        fontSize: '16px',
     },
+
     detailType: {
         fontSize: '11px',
-        color: '#475569',
-        marginTop: '2px',
+        color: '#6B7280',
+        marginTop: '3px',
         textTransform: 'uppercase',
         letterSpacing: '0.06em',
     },
+
     closeBtn: {
-        background: 'none',
-        border: '1px solid #1a2035',
-        color: '#475569',
+        background: '#F9FAFB',
+        border: '1px solid #D1D5DB',
+        color: '#6B7280',
         cursor: 'pointer',
-        width: '28px',
-        height: '28px',
-        borderRadius: '6px',
+        width: '32px',
+        height: '32px',
+        borderRadius: '8px',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
     },
+
     statusRow: {
         display: 'flex',
         alignItems: 'center',
-        gap: '10px',
+        gap: '12px',
     },
+
     statusPill: {
         display: 'flex',
         alignItems: 'center',
         gap: '6px',
-        padding: '4px 10px',
-        borderRadius: '20px',
+        padding: '6px 12px',
+        borderRadius: '999px',
         fontSize: '12px',
         fontWeight: 600,
     },
+
     lastSeenText: {
         fontSize: '11px',
-        color: '#334155',
+        color: '#6B7280',
         fontFamily: 'monospace',
     },
+
     infoGrid: {
         display: 'grid',
         gridTemplateColumns: '1fr 1fr',
-        gap: '10px',
-        padding: '12px',
-        background: '#080d1a',
-        borderRadius: '8px',
-        border: '1px solid #1a2035',
+        gap: '12px',
+        padding: '16px',
+        background: '#F9FAFB',
+        borderRadius: '10px',
+        border: '1px solid #E5E7EB',
     },
+
     infoItem: {
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '3px',
-    },
-    infoLabel: {
-        fontSize: '10px',
-        color: '#334155',
-        fontWeight: 600,
-        letterSpacing: '0.06em',
-        textTransform: 'uppercase',
-    },
-    infoValue: {
-        fontSize: '13px',
-        fontFamily: 'monospace',
-        color: '#e2e8f0',
-        fontWeight: 600,
-    },
-    sectionLabel: {
-        fontSize: '10px',
-        fontWeight: 600,
-        color: '#334155',
-        letterSpacing: '0.08em',
-        textTransform: 'uppercase',
-    },
-    chipsGrid: {
-        display: 'grid',
-        gridTemplateColumns: '1fr 1fr',
-        gap: '8px',
-    },
-    chip: {
-        background: '#080d1a',
-        border: '1px solid #1a2035',
-        borderRadius: '8px',
-        padding: '10px 12px',
         display: 'flex',
         flexDirection: 'column',
         gap: '4px',
     },
-    chipLabel: {
-        fontSize: '10px',
-        color: '#475569',
+
+    infoLabel: {
+        fontSize: '11px',
+        color: '#6B7280',
         fontWeight: 600,
+        letterSpacing: '0.05em',
+        textTransform: 'uppercase',
+    },
+
+    infoValue: {
+        fontSize: '14px',
+        fontFamily: 'monospace',
+        color: '#111827',
+        fontWeight: 600,
+    },
+
+    sectionLabel: {
+        fontSize: '11px',
+        fontWeight: 700,
+        color: '#6B7280',
         letterSpacing: '0.06em',
         textTransform: 'uppercase',
     },
+
+    chipsGrid: {
+        display: 'grid',
+        gridTemplateColumns: '1fr 1fr',
+        gap: '10px',
+    },
+
+    chip: {
+        background: '#F9FAFB',
+        border: '1px solid #E5E7EB',
+        borderRadius: '10px',
+        padding: '12px',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '6px',
+    },
+
+    chipLabel: {
+        fontSize: '11px',
+        color: '#6B7280',
+        fontWeight: 600,
+        letterSpacing: '0.05em',
+        textTransform: 'uppercase',
+    },
+
     chipValue: {
-        fontSize: '18px',
+        fontSize: '20px',
         fontFamily: 'monospace',
         fontWeight: 700,
         fontVariantNumeric: 'tabular-nums',
     },
+
     chipUnit: {
         fontSize: '11px',
-        color: '#475569',
-        fontWeight: 400,
+        color: '#6B7280',
+        fontWeight: 500,
     },
+
     liveTag: {
-        fontSize: '10px',
-        color: '#00d4aa',
-        fontWeight: 600,
-        letterSpacing: '0.08em',
+        fontSize: '11px',
+        color: '#10B981',
+        fontWeight: 700,
+        letterSpacing: '0.06em',
         textAlign: 'right',
     },
+
     emptyDetail: {
-        width: '300px',
+        width: '320px',
         flexShrink: 0,
-        background: '#0d1225',
-        border: '1px solid #1a2035',
-        borderRadius: '8px',
+        background: '#FFFFFF',
+        border: '1px solid #E5E7EB',
+        borderRadius: '12px',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
-        gap: '10px',
-        minHeight: '200px',
+        gap: '14px',
+        minHeight: '240px',
+        boxShadow: '0 2px 6px rgba(0,0,0,0.08)',
     },
+
     emptyText: {
-        fontSize: '12px',
-        color: '#334155',
-        fontFamily: 'monospace',
+        fontSize: '14px',
+        color: '#6B7280',
+        fontWeight: 500,
     },
 }

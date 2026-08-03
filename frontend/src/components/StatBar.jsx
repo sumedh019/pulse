@@ -7,54 +7,79 @@ const STAT_DEFINITIONS = [
         key: 'online',
         label: 'Miners Online',
         selector: (d) => d.getOnlineCount(),
-        color: '#00d4aa',
-        accent: '#00d4aa',
+        color: '#10B981',
+        accent: '#10B981',
         Icon: ArrowUp,
     },
     {
         key: 'offline',
         label: 'Offline',
         selector: (d) => d.getOfflineCount(),
-        color: '#ef4444',
-        accent: '#ef4444',
+        color: '#9CA3AF',
+        accent: '#9CA3AF',
         Icon: ArrowDown,
     },
     {
         key: 'critical',
         label: 'Critical Alerts',
         selector: (d, a) => a.getCriticalCount(),
-        color: '#f97316',
-        accent: '#f97316',
+        color: '#EF4444',
+        accent: '#EF4444',
         Icon: AlertTriangle,
     },
     {
         key: 'total',
         label: 'Total Devices',
         selector: (d) => d.devices.length,
-        color: '#6366f1',
-        accent: '#6366f1',
+        color: '#2563EB',
+        accent: '#2563EB',
         Icon: Radio,
     },
 ]
 
 export default function StatBar() {
     const deviceStore = useDeviceStore()
-    const alertStore  = useAlertStore()
+    const alertStore = useAlertStore()
 
     return (
         <div style={styles.bar}>
             {STAT_DEFINITIONS.map(({ key, label, selector, color, accent, Icon }) => {
                 const value = selector(deviceStore, alertStore)
+
                 return (
                     <div key={key} style={styles.card}>
-                        <div style={{ ...styles.accentBar, background: accent }} />
+                        <div
+                            style={{
+                                ...styles.accentBar,
+                                background: accent,
+                            }}
+                        />
+
                         <div style={styles.cardInner}>
-                            <div style={{ ...styles.iconWrap, color, background: `${accent}15`, border: `1px solid ${accent}30` }}>
-                                <Icon size={16} strokeWidth={2.2} />
+                            <div
+                                style={{
+                                    ...styles.iconWrap,
+                                    color,
+                                    background: `${accent}15`,
+                                    border: `1px solid ${accent}30`,
+                                }}
+                            >
+                                <Icon size={18} strokeWidth={2} />
                             </div>
+
                             <div style={styles.textGroup}>
-                                <span style={{ ...styles.value, color }}>{value}</span>
-                                <span style={styles.label}>{label}</span>
+                                <span
+                                    style={{
+                                        ...styles.value,
+                                        color,
+                                    }}
+                                >
+                                    {value}
+                                </span>
+
+                                <span style={styles.label}>
+                                    {label}
+                                </span>
                             </div>
                         </div>
                     </div>
@@ -67,53 +92,62 @@ export default function StatBar() {
 const styles = {
     bar: {
         display: 'flex',
-        gap: '10px',
-        marginBottom: '18px',
+        gap: '20px',
+        marginBottom: '24px',
+        flexWrap: 'wrap',
     },
+
     card: {
         flex: 1,
-        background: '#0d1225',
-        border: '1px solid #1a2035',
-        borderRadius: '8px',
+        minWidth: '220px',
+        background: '#FFFFFF',
+        border: '1px solid #E5E7EB',
+        borderRadius: '12px',
         overflow: 'hidden',
-        position: 'relative',
+        boxShadow: '0 2px 6px rgba(0,0,0,0.08)',
+        transition: 'all .2s ease',
     },
+
     accentBar: {
-        height: '2px',
+        height: '4px',
         width: '100%',
-        opacity: 0.8,
     },
+
     cardInner: {
         display: 'flex',
         alignItems: 'center',
-        gap: '12px',
-        padding: '12px 16px',
+        gap: '16px',
+        padding: '20px',
     },
+
     iconWrap: {
-        width: '34px',
-        height: '34px',
-        borderRadius: '8px',
+        width: '48px',
+        height: '48px',
+        borderRadius: '10px',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         flexShrink: 0,
     },
+
     textGroup: {
         display: 'flex',
         flexDirection: 'column',
-        gap: '2px',
+        gap: '4px',
     },
+
     value: {
-        fontSize: '22px',
+        fontSize: '28px',
         fontWeight: 700,
         lineHeight: 1,
         fontVariantNumeric: 'tabular-nums',
     },
+
     label: {
-        fontSize: '10.5px',
-        fontWeight: 500,
-        color: '#475569',
-        letterSpacing: '0.05em',
+        fontSize: '13px',
+        fontWeight: 600,
+        color: '#6B7280',
+        letterSpacing: '0.04em',
         textTransform: 'uppercase',
     },
 }

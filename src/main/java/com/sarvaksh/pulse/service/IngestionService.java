@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 @Slf4j
 @Service
@@ -28,6 +29,9 @@ public class IngestionService {
     private final DeviceService deviceService;
     private final AlertEngine alertEngine;
     private final CameraSensorService cameraSensorService;
+    private final CameraDefinitionRepository cameraDefinitionRepository;
+    private String device;
+    private Double pressure;
 
     // ── Telemetry ────────────────────────────────────────────
     @Async
@@ -117,25 +121,67 @@ public class IngestionService {
     // Routes through CameraSensorService.ingest() so AlertEngine
     // evaluates CAMERA_SENSOR thresholds on every reading.
     @Async
+    
     public void handleCameraSensor(JsonNode json) {
         try {
-            CameraSensor cs = new CameraSensor();
-            cs.setCameraId(json.path("camera_id").asText());
-            cs.setZone(json.path("zone").asText());
-            cs.setTimestamp(Instant.now());
-            cs.setTemperature(json.path("temperature").asDouble());
-            cs.setHumidity(json.path("humidity").asDouble());
-            cs.setCoLevel(json.path("co_level").asDouble());
-            cs.setCh4Level(json.path("ch4_level").asDouble());
+        CameraSensor cs = new CameraSensor();
 
-            cameraSensorService.ingest(cs);   // saves + evaluates thresholds
-            log.debug("Ingested camera sensor data for camera: {}", cs.getCameraId());
-            webSocketPublisher.publishCameraSensor(cs);
+        // Device ID
+        String device = json.path("device").asText();
+        cs.setDevice(device);
 
-        } catch (Exception e) {
-            log.error("Error handling camera sensor: {}", e.getMessage(), e);
+        // Map physical device to logical camera
+        Optional<CameraDefinition> cameraOpt =
+        cameraDefinitionRepository.findByDeviceId(device);
+
+        if (cameraOpt.isPresent()) {
+            cs.setCameraId(cameraOpt.get().getId());
+        } else {
+            log.warn("No CameraDefinition found for device {}", device);
+            cs.setCameraId(device); // temporary fallback
         }
+
+        // Optional zone
+        if (json.has("zone")) {
+            cs.setZone(json.get("zone").asText());
+        }
+
+        // Timestamp
+        if (json.has("timestamp")) {
+            cs.setTimestamp(
+                    Instant.ofEpochSecond(json.get("timestamp").asLong())
+            );
+        } else {
+            cs.setTimestamp(Instant.now());
+        }
+
+        // Environmental readings
+        if (json.has("temperature"))
+            cs.setTemperature(json.get("temperature").asDouble());
+
+        if (json.has("humidity"))
+            cs.setHumidity(json.get("humidity").asDouble());
+
+        if (json.has("pressure"))
+            cs.setPressure(json.get("pressure").asDouble());
+
+        // Optional future sensors
+        if (json.has("co"))
+            cs.setCoLevel(json.get("co").asDouble());
+
+        if (json.has("ch4"))
+            cs.setCh4Level(json.get("ch4").asDouble());
+
+        cameraSensorService.ingest(cs);
+
+        log.debug("Ingested camera sensor data from device: {}", device);
+
+        webSocketPublisher.publishCameraSensor(cs);
+
+    } catch (Exception e) {
+        log.error("Error handling camera sensor: {}", e.getMessage(), e);
     }
+}
 
     // ── Generic Sensor ───────────────────────────────────────
     @Async

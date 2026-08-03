@@ -38,16 +38,36 @@ function svgPoint(svgEl, clientX, clientY) {
 
 function zoneHealthColor(minerIds, hasCritical, alerts) {
     const zoneAlerts = alerts.filter((a) => minerIds.includes(a.deviceId))
+
     if (zoneAlerts.some((a) => a.severity === 'CRITICAL') || minerIds.some((id) => hasCritical(id))) {
-        return { stroke: '#ef4444', fill: '#1a0a0a', glow: '#ef444430' }
+        return {
+            stroke: '#DC2626',
+            fill: '#FEF2F2',
+            glow: '#FCA5A540',
+        }
     }
+
     if (zoneAlerts.some((a) => a.severity === 'WARNING')) {
-        return { stroke: '#f97316', fill: '#1a0f00', glow: '#f9731630' }
+        return {
+            stroke: '#D97706',
+            fill: '#FFFBEB',
+            glow: '#FCD34D40',
+        }
     }
+
     if (minerIds.length > 0) {
-        return { stroke: '#00d4aa', fill: '#0f1e2e', glow: '#00d4aa20' }
+        return {
+            stroke: '#10B981',
+            fill: '#1E293B',
+            glow: '#10B98120',
+        }
     }
-    return { stroke: '#1e2a3a', fill: '#0d1520', glow: null }
+
+    return {
+        stroke: '#64748B',
+        fill: '#2f4261ff',
+        glow: null,
+    }
 }
 
 // ── InputModal ────────────────────────────────────────────────
@@ -127,7 +147,7 @@ function ZoneSidebar({ zone, minerIds, devices, hasCritical, cameras, getLatestF
                             style={{
                                 ...sidebarStyles.minerRow,
                                 borderLeft: `3px solid ${dotColor}`,
-                                background: isCritical ? '#ef444408' : '#080d1a',
+                                background: isCritical ? '#FEF2F2' : '#F8FAFC',
                                 cursor: 'pointer',
                             }}
                             onClick={() => onMinerClick(id)}
@@ -183,7 +203,7 @@ function VitalChip({ label, value, warn }) {
     return (
         <div style={sidebarStyles.vitalChip}>
             <span style={sidebarStyles.chipLabel}>{label}</span>
-            <span style={{ ...sidebarStyles.chipValue, color: warn ? '#ef4444' : '#00d4aa' }}>{value}</span>
+            <span style={{ ...sidebarStyles.chipValue, color: warn ? '#DC2626' : '#10B981' }}> {value}</span>
         </div>
     )
 }
@@ -192,7 +212,7 @@ function EnvChip({ label, value, warn }) {
     return (
         <div style={sidebarStyles.envChip}>
             <span style={sidebarStyles.chipLabel}>{label}</span>
-            <span style={{ ...sidebarStyles.chipValue, color: warn ? '#f97316' : '#94a3b8' }}>{value}</span>
+            <span style={{ ...sidebarStyles.chipValue, color: warn ? '#D97706' : '#374151' }}> {value}</span>
         </div>
     )
 }
@@ -202,10 +222,20 @@ export default function MineMap({ subscribeToDevice }) {
     const navigate = useNavigate()
     const devices            = useDeviceStore((s) => s.devices)
     const latestZoneByDevice = useZoneStore((s) => s.latestZoneByDevice)
-    const getDeviceIdsInZone = (zone) =>
-        Object.values(latestZoneByDevice)
-            .filter((ze) => ze.zone === zone)
-            .map((ze) => ze.deviceId)
+    console.log(latestZoneByDevice);
+    // const getDeviceIdsInZone = (zone) =>
+    //     Object.values(latestZoneByDevice)
+    //         .filter((ze) => ze.zone === zone)
+    //         .map((ze) => ze.deviceId)
+
+    const getDeviceIdsInZone = (zone) => {
+    return Object.values(latestZoneByDevice)
+        .filter((ze) =>
+            ze.zone?.toUpperCase().startsWith(`ZONE ${zone}`.toUpperCase())
+        )
+        .map((ze) => ze.deviceId);
+};
+
     const hasCritical        = useAlertStore((s) => s.hasCriticalForDevice)
     const alerts             = useAlertStore((s) => s.alerts)
 
@@ -221,6 +251,8 @@ export default function MineMap({ subscribeToDevice }) {
     const addCamera    = useLayoutStore((s) => s.addCamera)
     const updateCamera = useLayoutStore((s) => s.updateCamera)
     const deleteCamera = useLayoutStore((s) => s.deleteCamera)
+
+    const fetchZoneEvents = useZoneStore((s) => s.fetchZoneEvents)
 
     const getLatestForCamera  = useCameraStore((s) => s.getLatestForCamera)
     const fetchCameraSensors  = useCameraStore((s) => s.fetchCameraSensors)
@@ -238,10 +270,16 @@ export default function MineMap({ subscribeToDevice }) {
 
     const svgRef = useRef(null)
 
+    // useEffect(() => {
+    //     fetchLayout()
+    //     fetchCameraSensors()
+    // }, [])
+
     useEffect(() => {
-        fetchLayout()
-        fetchCameraSensors()
-    }, [])
+    fetchLayout()
+    fetchCameraSensors()
+    fetchZoneEvents()
+}, [])
 
     function openModal(title, placeholder, defaultValue, onConfirm) {
         setModal({ title, placeholder, defaultValue, onConfirm })
@@ -428,10 +466,10 @@ export default function MineMap({ subscribeToDevice }) {
                                 : <><Pencil size={13} strokeWidth={2.2} /> Edit Layout</>}
                         </button>
                         <div style={styles.legend}>
-                            <LegendDot color="#22c55e" label="Online" />
-                            <LegendDot color="#ef4444" label="Critical" />
-                            <LegendDot color="#64748b" label="Offline" />
-                            <LegendDot color="#f97316" label="Camera" isCamera />
+                           <LegendDot color="#10B981" label="Online" />
+                            <LegendDot color="#DC2626" label="Critical" />
+                            <LegendDot color="#9CA3AF" label="Offline" />
+                            <LegendDot color="#D97706" label="Camera" isCamera />   
                         </div>
                     </div>
                 </div>
@@ -457,22 +495,23 @@ export default function MineMap({ subscribeToDevice }) {
                             if (!a || !b) return null
                             return (
                                 <g key={tunnel.id}>
-                                    <line x1={a.x} y1={a.y} x2={b.x} y2={b.y}
-                                          stroke="#1a2a3a" strokeWidth={18} strokeLinecap="round"
-                                          style={editMode ? { cursor: 'pointer' } : {}}
-                                          onClick={(e) => handleTunnelClick(e, tunnel)}
-                                    />
-                                    <line x1={a.x} y1={a.y} x2={b.x} y2={b.y}
-                                          stroke="#0d1a2a" strokeWidth={4}
-                                          strokeDasharray="8 6" strokeLinecap="round"
-                                          style={{ pointerEvents: 'none' }}
-                                    />
+                                   <line
+                                    x1={a.x}
+                                    y1={a.y}
+                                    x2={b.x}
+                                    y2={b.y}
+                                    stroke="#64748B"
+                                    strokeWidth={4}
+                                    strokeDasharray="10 6"
+                                    strokeLinecap="round"
+                                />
                                 </g>
                             )
                         })}
 
                         {/* Zones */}
                         {zones.map((zone) => {
+                            console.log(zone)
                             const minerIds  = getDeviceIdsInZone(zone.name)
                             const isEmpty   = minerIds.length === 0
                             const positions = minerPositions(minerIds.length, zone.x, zone.y)
@@ -497,36 +536,69 @@ export default function MineMap({ subscribeToDevice }) {
                                             style={{ pointerEvents: 'none' }}
                                         />
                                     )}
-                                    <circle
-                                        cx={zone.x} cy={zone.y} r={ZONE_RADIUS}
-                                        fill={editMode ? '#0d1520' : health.fill}
-                                        stroke={editMode ? '#334155' : health.stroke}
-                                        strokeWidth={editMode ? 2 : (minerIds.length > 0 ? 2 : 1.5)}
-                                        style={{ cursor: editMode ? 'grab' : 'pointer', transition: 'stroke 0.3s, fill 0.3s' }}
-                                        onClick={(e) => handleZoneClick(e, zone)}
-                                        onMouseDown={(e) => { if (editMode && !tunnelStart) handleDragStart(e, 'zone', zone.id) }}
-                                    />
-                                    <text x={zone.x} y={zone.y - ZONE_RADIUS - 6}
-                                          textAnchor="middle" fill="#475569"
-                                          fontSize="11" fontFamily="monospace" fontWeight="600" letterSpacing="1"
+                                    <circle cx={zone.x} cy={zone.y} r={ZONE_RADIUS}
+                                          fill={editMode ? '#F9FAFB' : health.fill}
+                                          stroke={editMode ? '#9CA3AF' : health.stroke}
+                                          strokeWidth={editMode ? 2 : (minerIds.length > 0 ? 2 : 1.5)}
+                                          style={{ cursor: editMode ? 'grab' : 'pointer', transition: 'stroke 0.3s, fill 0.3s' }}
+                                          onClick={(e) => handleZoneClick(e, zone)}
+                                          onMouseDown={(e) => { if (editMode && !tunnelStart) handleDragStart(e, 'zone', zone.id) }}
+/>
+                                    <text
+                                          x={zone.x}
+                                          y={zone.y - ZONE_RADIUS - 6}
+                                          textAnchor="middle"
+                                          fill="#374151"
+                                          fontSize="11"
+                                          fontFamily="monospace"
+                                          fontWeight="600"
+                                          letterSpacing="1"
                                           style={{ pointerEvents: 'none' }}
-                                    >
-                                        {`ZONE ${zone.name}`}
+                                        >
+                                            {`ZONE ${zone.name}`}
                                     </text>
                                     {minerIds.length > 0 && (
-                                        <text x={zone.x + ZONE_RADIUS - 2} y={zone.y - ZONE_RADIUS + 2}
-                                              textAnchor="middle" fill="#94a3b8" fontSize="9" fontFamily="monospace"
-                                              style={{ pointerEvents: 'none' }}
-                                        >
+                                        <text
+                                            x={zone.x + ZONE_RADIUS - 2}
+                                            y={zone.y - ZONE_RADIUS + 2}
+                                            textAnchor="middle"
+                                            fill="#6B7280"
+                                            fontSize="9"
+                                            fontFamily="monospace"
+                                            style={{ pointerEvents: 'none' }}
+>
                                             {minerIds.length}
                                         </text>
                                     )}
                                     {isEmpty && (
-                                        <text x={zone.x} y={zone.y + 5}
-                                              textAnchor="middle" fill={editMode ? '#1e3a2a' : health.stroke + '44'}
-                                              fontSize="20"
-                                              style={{ pointerEvents: 'none' }}
-                                        >✓</text>
+                                        <text
+                                            x={zone.x}
+                                            y={zone.y + 5}
+                                            textAnchor="middle"
+                                            fill={editMode ? '#10B981' : health.stroke + '55'}
+                                            fontSize="20"
+                                            style={{ pointerEvents: 'none' }}
+                                        >
+                                            <circle
+                                                cx={zone.x}
+                                                cy={zone.y - 10}
+                                                r={6}
+                                                fill="rgba(16, 185, 129, 0.25)"
+                                                stroke="#10B981"
+                                                strokeWidth="2"
+                                            />
+                                            <text
+                                                x={zone.x}
+                                                y={zone.y - 6}
+                                                textAnchor="middle"
+                                                fill="#10B981"
+                                                fontSize="14"
+                                                fontWeight="bold"
+                                            >
+                                                ✓
+                                            </text>
+                                            ✓
+                                        </text>
                                     )}
 
                                     {!editMode && positions.map((pos, idx) => {
@@ -534,7 +606,7 @@ export default function MineMap({ subscribeToDevice }) {
                                         const isCritical = hasCritical(deviceId)
                                         const device     = devices.find((d) => d.deviceId === deviceId)
                                         const isOnline   = device?.status === 'online'
-                                        const dotColor   = isCritical ? '#ef4444' : isOnline ? '#22c55e' : '#64748b'
+                                        const dotColor = isCritical ? '#DC2626' : isOnline ? '#10B981' : '#9CA3AF'
                                         const isHovered  = hoveredMiner === deviceId
                                         return (
                                             <g key={deviceId}>
@@ -547,17 +619,21 @@ export default function MineMap({ subscribeToDevice }) {
                                                 <circle
                                                     cx={pos.x} cy={pos.y}
                                                     r={isHovered ? MINER_DOT_R + 2 : MINER_DOT_R}
-                                                    fill={dotColor} stroke="#080d1a" strokeWidth={2}
+                                                    fill={dotColor} stroke="#F3F4F6" strokeWidth={2}
                                                     style={{ cursor: 'pointer', transition: 'r 0.15s' }}
                                                     onClick={(e) => { e.stopPropagation(); setSelectedMiner(deviceId) }}
                                                     onMouseEnter={() => setHoveredMiner(deviceId)}
                                                     onMouseLeave={() => setHoveredMiner(null)}
                                                 />
                                                 {isHovered && (
-                                                    <text x={pos.x} y={pos.y - MINER_DOT_R - 5}
-                                                          textAnchor="middle" fill="#f1f5f9"
-                                                          fontSize="9" fontFamily="monospace"
-                                                          style={{ pointerEvents: 'none' }}
+                                                    <text
+                                                        x={pos.x}
+                                                        y={pos.y - MINER_DOT_R - 5}
+                                                        textAnchor="middle"
+                                                        fill="#111827"
+                                                        fontSize="9"
+                                                        fontFamily="monospace"
+                                                        style={{ pointerEvents: 'none' }}
                                                     >{deviceId}</text>
                                                 )}
                                             </g>
@@ -574,16 +650,25 @@ export default function MineMap({ subscribeToDevice }) {
                                onMouseDown={(e) => { if (editMode) handleDragStart(e, 'camera', cam.id) }}
                             >
                                 <circle cx={cam.x} cy={cam.y} r={11}
-                                        fill="#1a1200"
-                                        stroke={editMode ? '#fb923c' : '#f97316'}
+                                        fill="#FFFBEB"
+                                        stroke={editMode ? '#f97316' : '#f97316'}
                                         strokeWidth={editMode ? 2 : 1.5}
-                                />
+                                />  
                                 {/* camera body */}
-                                <rect x={cam.x - 5} y={cam.y - 3} width={7} height={6} rx={1.2}
-                                      fill="#f97316" style={{ pointerEvents: 'none' }} />
+                                <rect
+                                    x={cam.x - 5}
+                                    y={cam.y - 3}
+                                    width={7}
+                                    height={6}
+                                    rx={1.2}
+                                    fill="#D97706"
+                                    style={{ pointerEvents: 'none' }}
+                                />
                                 {/* camera lens/triangle */}
                                 <path d={`M ${cam.x + 2} ${cam.y - 1.5} L ${cam.x + 5} ${cam.y - 3} L ${cam.x + 5} ${cam.y + 3} L ${cam.x + 2} ${cam.y + 1.5} Z`}
-                                      fill="#f97316" style={{ pointerEvents: 'none' }} />
+                                    fill="#D97706"
+                                    style={{ pointerEvents: 'none' }}
+                                />
                             </g>
                         ))}
 
@@ -596,12 +681,8 @@ export default function MineMap({ subscribeToDevice }) {
                                    setContextMenu({ type: 'zone', id: zone.id, name: zone.name, x: e.clientX, y: e.clientY })
                                }}
                             >
-                                <circle cx={zone.x} cy={zone.y + ZONE_RADIUS + 14} r={8}
-                                        fill="#0d1117" stroke="#334155" strokeWidth={1} />
-                                <text x={zone.x} y={zone.y + ZONE_RADIUS + 19}
-                                      textAnchor="middle" fontSize="11" fill="#475569"
-                                      style={{ pointerEvents: 'none' }}
-                                >+</text>
+                                <circle cx={zone.x} cy={zone.y + ZONE_RADIUS + 14} r={8} fill="#FFFFFF" stroke="#D1D5DB" strokeWidth={1}/>
+                                <text x={zone.x} y={zone.y + ZONE_RADIUS + 19} textAnchor="middle" fontSize="11" fill="#475569" style={{ pointerEvents: 'none' }}>+</text>
                             </g>
                         ))}
                     </svg>
@@ -697,7 +778,7 @@ function LegendDot({ color, label, isCamera }) {
     return (
         <div style={styles.legendItem}>
             {isCamera
-                ? <Video size={11} strokeWidth={2} style={{ color: '#f97316' }} />
+                ? <Video size={11} strokeWidth={2} style={{ color: '#D97706' }} />
                 : <div style={{ ...styles.legendDot, background: color }} />}
             <span style={styles.legendLabel}>{label}</span>
         </div>
@@ -707,104 +788,212 @@ function LegendDot({ color, label, isCamera }) {
 // ── Styles ────────────────────────────────────────────────────
 const styles = {
     outer:       { position: 'relative' },
-    wrapper:     { background: '#0d1225', border: '1px solid #1a2035', borderRadius: '8px', overflow: 'hidden' },
-    header:      { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '11px 16px', borderBottom: '1px solid #1a2035', flexWrap: 'wrap', gap: '8px' },
+    wrapper:     { background: '#f4ba4eff', border: '1px solid #E5E7EB', borderRadius: '8px', overflow: 'hidden' },
+    header: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '11px 16px', borderBottom: '1px solid #E5E7EB', flexWrap: 'wrap', gap: '8px', },
     headerRight: { display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' },
-    title:       { fontSize: '11.5px', fontWeight: 600, color: '#475569', letterSpacing: '0.08em', textTransform: 'uppercase' },
-    hint:        { fontSize: '11px', color: '#6366f1' },
-    editBtn:     { display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 500, padding: '6px 12px', borderRadius: '7px', border: '1px solid #1a2035', background: '#0d1225', color: '#475569', cursor: 'pointer' },
-    editBtnActive: { border: '1px solid #6366f160', color: '#6366f1', background: '#6366f112' },
-    addZoneBtn:  { display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 500, padding: '6px 12px', borderRadius: '7px', border: '1px solid #00d4aa40', background: '#00d4aa10', color: '#00d4aa', cursor: 'pointer' },
+    title: {fontSize: '11.5px', fontWeight: 600, color: '#374151',letterSpacing: '0.08em', textTransform: 'uppercase',},
+    hint: {
+    fontSize: '11px',
+    color: '#2563EB',
+},
+    editBtn: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '6px',
+    fontSize: '12px',
+    fontWeight: 500,
+    padding: '6px 12px',
+    borderRadius: '7px',
+    border: '1px solid #779dd5ff',
+    background: '#FFFFFF',
+    color: '#6B7280',
+    cursor: 'pointer',
+},
+    editBtnActive: {
+    border: '1px solid #93C5FD',
+    color: '#2563EB',
+    background: '#DBEAFE',
+},
+    addZoneBtn: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '6px',
+    fontSize: '12px',
+    fontWeight: 500,
+    padding: '6px 12px',
+    borderRadius: '7px',
+    border: '1px solid #6EE7B7',
+    background: '#ECFDF5',
+    color: '#10B981',
+    cursor: 'pointer',
+},
     legend:      { display: 'flex', gap: '12px', alignItems: 'center' },
     legendItem:  { display: 'flex', alignItems: 'center', gap: '5px' },
     legendDot:   { width: '7px', height: '7px', borderRadius: '50%' },
-    legendLabel: { fontSize: '11px', color: '#475569' },
-    svg:         { width: '100%', height: 'auto', display: 'block', background: '#080d1a', outline: 'none' },
+    legendLabel: {
+    fontSize: '11px',
+    color: '#6B7280',
+},
+    svg: {
+    width: '100%',
+    height: 'auto',
+    display: 'block',
+    background: '#d8eaf3ff',
+    outline: 'none',
+},
 }
 
 const ctxStyles = {
-    menu:    { position: 'fixed', background: '#0d1225', border: '1px solid #1a2035', borderRadius: '10px', padding: '6px', zIndex: 1000, minWidth: '200px', boxShadow: '0 16px 48px rgba(0,0,0,0.6)' },
-    item:    { display: 'flex', alignItems: 'center', gap: '9px', width: '100%', padding: '8px 12px', background: 'none', border: 'none', borderRadius: '6px', color: '#94a3b8', fontSize: '13px', textAlign: 'left', cursor: 'pointer' },
-    danger:  { color: '#ef4444' },
-    divider: { height: '1px', background: '#1a2035', margin: '4px 0' },
+    menu: {
+    position: 'fixed',
+    background: '#FFFFFF',
+    border: '1px solid #E5E7EB',
+    borderRadius: '10px',
+    padding: '6px',
+    zIndex: 1000,
+    minWidth: '200px',
+    boxShadow: '0 12px 32px rgba(0,0,0,0.12)',
+},
+    item: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '9px',
+    width: '100%',
+    padding: '8px 12px',
+    background: 'none',
+    border: 'none',
+    borderRadius: '6px',
+    color: '#374151',
+    fontSize: '13px',
+    textAlign: 'left',
+    cursor: 'pointer',
+},
+    danger: {
+    color: '#DC2626',
+},
+    divider: {
+    height: '1px',
+    background: '#E5E7EB',
+    margin: '4px 0',
+},
 }
 
 const modalStyles = {
     overlay: {
-        position: 'absolute', inset: 0,
-        background: 'rgba(0,0,8,0.7)', backdropFilter: 'blur(4px)',
-        display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 200,
-    },
+    position: 'absolute',
+    inset: 0,
+    background: 'rgba(17,24,39,0.45)',
+    backdropFilter: 'blur(4px)',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 200,
+},
     box: {
-        background: '#0d1225', border: '1px solid #1a2035', borderRadius: '12px',
-        padding: '24px', display: 'flex', flexDirection: 'column', gap: '16px',
-        minWidth: '320px', boxShadow: '0 24px 64px rgba(0,0,0,0.6)',
-    },
-    title:   { fontSize: '14px', fontWeight: 600, color: '#f1f5f9' },
+    background: '#FFFFFF',
+    border: '1px solid #E5E7EB',
+    borderRadius: '12px',
+    padding: '24px',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '16px',
+    minWidth: '320px',
+    boxShadow: '0 20px 48px rgba(0,0,0,0.12)',
+},
+    title: {
+    fontSize: '14px',
+    fontWeight: 600,
+    color: '#111827',
+},
     input: {
-        background: '#080d1a', border: '1px solid #1a2035', borderRadius: '8px',
-        color: '#f1f5f9', fontSize: '13px', fontFamily: 'monospace',
-        padding: '10px 12px', outline: 'none', width: '100%', boxSizing: 'border-box',
-    },
+    background: '#FFFFFF',
+    border: '1px solid #D1D5DB',
+    borderRadius: '8px',
+    color: '#111827',
+    fontSize: '13px',
+    fontFamily: 'monospace',
+    padding: '10px 12px',
+    outline: 'none',
+    width: '100%',
+    boxSizing: 'border-box',
+},
     buttons: { display: 'flex', justifyContent: 'flex-end', gap: '8px' },
-    cancel:  { padding: '7px 18px', background: 'none', border: '1px solid #1a2035', borderRadius: '8px', color: '#475569', fontSize: '13px', cursor: 'pointer' },
-    confirm: { padding: '7px 18px', background: '#00d4aa15', border: '1px solid #00d4aa40', borderRadius: '8px', color: '#00d4aa', fontSize: '13px', fontWeight: 600, cursor: 'pointer' },
+
+    cancel: {
+    padding: '7px 18px',
+    background: '#FFFFFF',
+    border: '1px solid #D1D5DB',
+    borderRadius: '8px',
+    color: '#6B7280',
+    fontSize: '13px',
+    cursor: 'pointer',
+},
+    confirm: {
+    padding: '7px 18px',
+    background: '#ECFDF5',
+    border: '1px solid #6EE7B7',
+    borderRadius: '8px',
+    color: '#10B981',
+    fontSize: '13px',
+    fontWeight: 600,
+    cursor: 'pointer',
+},
 }
 
 const sidebarStyles = {
     wrapper: {
-        width: '260px',
-        flexShrink: 0,
-        borderLeft: '1px solid #1a2035',
-        background: '#0d1225',
-        display: 'flex',
-        flexDirection: 'column',
-        overflowY: 'auto',
-    },
+    width: '260px',
+    flexShrink: 0,
+    borderLeft: '1px solid #E5E7EB',
+    background: '#FFFFFF',
+    display: 'flex',
+    flexDirection: 'column',
+    overflowY: 'auto',
+},
     header: {
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        padding: '12px 14px',
-        borderBottom: '1px solid #1a2035',
-        flexShrink: 0,
-    },
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: '12px 14px',
+    borderBottom: '1px solid #E5E7EB',
+    flexShrink: 0,
+},
     zoneName: {
-        fontSize: '13px',
-        fontWeight: 700,
-        color: '#00d4aa',
-        fontFamily: 'monospace',
-        letterSpacing: '0.06em',
-    },
+    fontSize: '13px',
+    fontWeight: 700,
+    color: '#10B981',
+    fontFamily: 'monospace',
+    letterSpacing: '0.06em',
+},
     closeBtn: {
-        background: 'none',
-        border: 'none',
-        color: '#475569',
-        cursor: 'pointer',
-        padding: '2px 4px',
-        borderRadius: '4px',
-        display: 'flex',
-        alignItems: 'center',
-    },
+    background: 'none',
+    border: 'none',
+    color: '#6B7280',
+    cursor: 'pointer',
+    padding: '2px 4px',
+    borderRadius: '4px',
+    display: 'flex',
+    alignItems: 'center',
+},
     section: {
-        padding: '12px 14px',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '8px',
-        borderBottom: '1px solid #1a2035',
-    },
+    padding: '12px 14px',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '8px',
+    borderBottom: '1px solid #E5E7EB',
+},
     sectionLabel: {
-        fontSize: '10px',
-        fontWeight: 700,
-        color: '#334155',
-        letterSpacing: '0.1em',
-    },
+    fontSize: '10px',
+    fontWeight: 700,
+    color: '#6B7280',
+    letterSpacing: '0.1em',
+},
     empty: {
-        fontSize: '11px',
-        color: '#334155',
-        fontFamily: 'monospace',
-        padding: '4px 0',
-    },
+    fontSize: '11px',
+    color: '#6B7280',
+    fontFamily: 'monospace',
+    padding: '4px 0',
+},
     minerRow: {
         borderRadius: '8px',
         padding: '10px 10px',
@@ -835,52 +1024,52 @@ const sidebarStyles = {
         gap: '6px',
     },
     noVitals: {
-        fontSize: '10px',
-        color: '#334155',
-        fontFamily: 'monospace',
-    },
+    fontSize: '10px',
+    color: '#6B7280',
+    fontFamily: 'monospace',
+},
     vitalChip: {
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        background: '#080d1a',
-        borderRadius: '6px',
-        padding: '4px 8px',
-        flex: 1,
-    },
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    background: '#F9FAFB',
+    borderRadius: '6px',
+    padding: '4px 8px',
+    flex: 1,
+},
     envCard: {
-        background: '#080d1a',
-        borderRadius: '8px',
-        padding: '8px 10px',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '8px',
-    },
+    background: '#F9FAFB',
+    borderRadius: '8px',
+    padding: '8px 10px',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '8px',
+},
     camId: {
-        fontSize: '10px',
-        color: '#f97316',
-        fontFamily: 'monospace',
-        fontWeight: 600,
-    },
+    fontSize: '10px',
+    color: '#D97706',
+    fontFamily: 'monospace',
+    fontWeight: 600,
+},
     envGrid: {
         display: 'grid',
         gridTemplateColumns: '1fr 1fr',
         gap: '4px',
     },
     envChip: {
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        background: '#0d1225',
-        borderRadius: '6px',
-        padding: '4px 6px',
-    },
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    background: '#FFFFFF',
+    borderRadius: '6px',
+    padding: '4px 6px',
+},
     chipLabel: {
-        fontSize: '9px',
-        color: '#334155',
-        letterSpacing: '0.06em',
-        fontWeight: 700,
-    },
+    fontSize: '9px',
+    color: '#6B7280',
+    letterSpacing: '0.06em',
+    fontWeight: 700,
+},
     chipValue: {
         fontSize: '12px',
         fontWeight: 700,

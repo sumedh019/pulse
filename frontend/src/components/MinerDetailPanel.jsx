@@ -11,36 +11,36 @@ const MAX_POINTS = 30
 
 const CHARTS = [
     {
-        key: 'heartRate',
-        label: 'Heart Rate',
-        unit: 'bpm',
-        color: '#ef4444',
-        domain: [30, 160],
-        thresholds: [
-            { value: 40,  color: '#f9731660' },
-            { value: 120, color: '#f9731660' },
-        ]
-    },
+    key: 'heartRate',
+    label: 'Heart Rate',
+    unit: 'bpm',
+    color: '#DC2626',
+    domain: [30, 160],
+    thresholds: [
+        { value: 40, color: '#F59E0B80' },
+        { value: 120, color: '#F59E0B80' },
+    ]
+},
     {
-        key: 'spo2',
-        label: 'SpO₂',
-        unit: '%',
-        color: '#00d4aa',
-        domain: [80, 100],
-        thresholds: [
-            { value: 90, color: '#f9731660' }
-        ]
-    },
+    key: 'spo2',
+    label: 'SpO₂',
+    unit: '%',
+    color: '#10B981',
+    domain: [80, 100],
+    thresholds: [
+        { value: 90, color: '#F59E0B80' }
+    ]
+},
     {
-        key: 'temperature',
-        label: 'Temperature',
-        unit: '°C',
-        color: '#f59e0b',
-        domain: [35, 42],
-        thresholds: [
-            { value: 39.5, color: '#f9731660' }
-        ]
-    },
+    key: 'temperature',
+    label: 'Temperature',
+    unit: '°C',
+    color: '#F59E0B',
+    domain: [35, 42],
+    thresholds: [
+        { value: 39.5, color: '#F59E0B80' }
+    ]
+},
     {
         key: 'hrv',
         label: 'HRV',
@@ -74,19 +74,25 @@ function VitalChart({ chart, data }) {
         <div style={styles.chartCard}>
             <div style={styles.chartHeader}>
                 <div style={styles.chartMeta}>
-                    <span style={{ ...styles.chartLabel, color: chart.color + 'cc' }}>
+                    <span style={{ ...styles.chartLabel, color: chart.color }}>
                         {chart.label}
                     </span>
                     <div style={styles.chartValueRow}>
                         <span style={{ ...styles.chartValue, color: chart.color }}>
                             {latest != null ? latest.toFixed(1) : '--'}
                         </span>
-                        <span style={{ ...styles.chartUnit, color: chart.color + '88' }}>
+                        <span style={{ ...styles.chartUnit, color: '#6B7280' }}>
                             {chart.unit}
-                        </span>
+                        </span> 
                     </div>
                 </div>
-                <div style={{ ...styles.chartAccent, background: chart.color + '22', borderColor: chart.color + '44' }} />
+                <div
+    style={{
+        ...styles.chartAccent,
+        background: chart.color + '15',
+        borderColor: chart.color + '33',
+    }}
+            />
             </div>
 
             <ResponsiveContainer width="100%" height={72}>
@@ -240,104 +246,104 @@ function InfoPill({ label, value }) {
 
 const styles = {
     overlay: {
-        position: 'fixed',
-        inset: 0,
-        background: 'rgba(0,0,8,0.8)',
-        backdropFilter: 'blur(4px)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        zIndex: 200,
-    },
+    position: 'fixed',
+    inset: 0,
+    background: 'rgba(17,24,39,0.45)',
+    backdropFilter: 'blur(4px)',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 200,
+},
     panel: {
-        width: '760px',
-        background: '#0d1225',
-        border: '1px solid #1a2035',
-        borderRadius: '12px',
-        overflow: 'hidden',
-        display: 'flex',
-        flexDirection: 'column',
-        boxShadow: '0 24px 80px rgba(0,0,0,0.6)',
-    },
+    width: '760px',
+    background: '#FFFFFF',
+    border: '1px solid #E5E7EB',
+    borderRadius: '12px',
+    overflow: 'hidden',
+    display: 'flex',
+    flexDirection: 'column',
+    boxShadow: '0 20px 48px rgba(0,0,0,0.12)',
+},
     alarmBanner: {
-        background: 'linear-gradient(90deg, #7f1d1d, #991b1b)',
-        borderBottom: '1px solid #ef444460',
-        padding: '10px 18px',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '2px',
-        animation: 'pulse 1s infinite',
-    },
+    background: '#FEF2F2',
+    borderBottom: '1px solid #FECACA',
+    padding: '10px 18px',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '2px',
+    animation: 'pulse 1s infinite',
+},
     alarmText: {
-        fontSize: '12px',
-        fontWeight: 600,
-        color: '#fca5a5',
-        letterSpacing: '0.04em',
-        display: 'flex',
-        alignItems: 'center',
-        gap: '6px',
-    },
+    fontSize: '12px',
+    fontWeight: 600,
+    color: '#DC2626',
+    letterSpacing: '0.04em',
+    display: 'flex',
+    alignItems: 'center',
+    gap: '6px',
+},
     header: {
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        padding: '16px 20px',
-        borderBottom: '1px solid #1a2035',
-        background: '#0a0f1e',
-    },
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: '16px 20px',
+    borderBottom: '1px solid #E5E7EB',
+    background: '#F9FAFB',
+},
     headerLeft: {
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '4px',
-    },
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '4px',
+},
     deviceIdRow: {
-        display: 'flex',
-        alignItems: 'center',
-        gap: '8px',
-    },
+    display: 'flex',
+    alignItems: 'center',
+    gap: '8px',
+},
     onlineDot: {
-        width: '8px',
-        height: '8px',
-        borderRadius: '50%',
-        background: '#00d4aa',
-        boxShadow: '0 0 8px #00d4aa',
-        animation: 'pulse 2s infinite',
-    },
+    width: '8px',
+    height: '8px',
+    borderRadius: '50%',
+    background: '#10B981',
+    boxShadow: '0 0 8px #10B98166',
+    animation: 'pulse 2s infinite',
+},
     deviceId: {
-        fontSize: '16px',
-        fontWeight: 700,
-        color: '#f1f5f9',
-        fontFamily: 'monospace',
-        letterSpacing: '0.06em',
-    },
+    fontSize: '16px',
+    fontWeight: 700,
+    color: '#111827',
+    fontFamily: 'monospace',
+    letterSpacing: '0.06em',
+},
     timestamp: {
-        fontSize: '11px',
-        color: '#475569',
-        fontFamily: 'monospace',
-    },
+    fontSize: '11px',
+    color: '#6B7280',
+    fontFamily: 'monospace',
+},
     closeBtn: {
-        background: 'none',
-        border: '1px solid #1a2035',
-        color: '#475569',
-        cursor: 'pointer',
-        width: '30px',
-        height: '30px',
-        borderRadius: '6px',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        transition: 'border-color 0.15s, color 0.15s',
-    },
+    background: '#FFFFFF',
+    border: '1px solid #D1D5DB',
+    color: '#6B7280',
+    cursor: 'pointer',
+    width: '30px',
+    height: '30px',
+    borderRadius: '6px',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    transition: 'border-color 0.15s, color 0.15s',
+},
     chartsGrid: {
-        display: 'grid',
-        gridTemplateColumns: '1fr 1fr',
-        gap: '1px',
-        background: '#1a2035',
-    },
+    display: 'grid',
+    gridTemplateColumns: '1fr 1fr',
+    gap: '1px',
+    background: '#E5E7EB',
+},
     chartCard: {
-        background: '#0d1225',
-        padding: '14px 18px 8px',
-    },
+    background: '#FFFFFF',
+    padding: '14px 18px 8px',
+},
     chartHeader: {
         display: 'flex',
         justifyContent: 'space-between',
@@ -380,36 +386,36 @@ const styles = {
         flexShrink: 0,
     },
     tooltip: {
-        background: '#0a0f1e',
-        border: '1px solid #1a2035',
-        borderRadius: '6px',
-        fontSize: '11px',
-    },
+    background: '#FFFFFF',
+    border: '1px solid #D1D5DB',
+    borderRadius: '6px',
+    fontSize: '11px',
+},
     infoBar: {
-        display: 'flex',
-        borderTop: '1px solid #1a2035',
-        background: '#0a0f1e',
-    },
+    display: 'flex',
+    borderTop: '1px solid #E5E7EB',
+    background: '#F9FAFB',
+},
     pill: {
-        flex: 1,
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        padding: '12px 8px',
-        borderRight: '1px solid #1a2035',
-        gap: '3px',
-    },
+    flex: 1,
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    padding: '12px 8px',
+    borderRight: '1px solid #E5E7EB',
+    gap: '3px',
+},
     pillLabel: {
-        fontSize: '9px',
-        fontWeight: 600,
-        color: '#334155',
-        letterSpacing: '0.1em',
-        textTransform: 'uppercase',
-    },
+    fontSize: '9px',
+    fontWeight: 600,
+    color: '#6B7280',
+    letterSpacing: '0.1em',
+    textTransform: 'uppercase',
+},
     pillValue: {
-        fontSize: '13px',
-        fontWeight: 600,
-        color: '#94a3b8',
-        fontFamily: 'monospace',
-    },
+    fontSize: '13px',
+    fontWeight: 600,
+    color: '#111827',
+    fontFamily: 'monospace',
+},
 }
